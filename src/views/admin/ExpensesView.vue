@@ -34,7 +34,7 @@ const summary = ref<ExpensePage | null>(null)
 const initial: ExpenseFilters = { ...monthRange(month.value), category: '', paidFrom: '', kind: '' }
 const { filters, items, page, pages, total, loading, load } = usePagedList(
   async (q) => {
-    const res = await financeService.expenses({ ...q, branch: scope.query, paidFrom: user.isAdmin ? q.paidFrom : 'petty_cash', limit: 50 })
+    const res = await financeService.expenses({ ...q, branch: scope.query, paidFrom: user.canManageCosts ? q.paidFrom : 'petty_cash', limit: 50 })
     summary.value = res
     return res
   },
@@ -110,7 +110,7 @@ async function repeatFixed() {
       <KpiCard label="Total del mes" :value="money(summary?.totalAmount)" icon="receipt" :hint="`${total} gastos`" />
       <KpiCard label="Variables" :value="money(t?.variable)" icon="chart" tone="warning" hint="Incluye anticipos y propinas" />
       <KpiCard label="Fijos" :value="money(t?.fixed)" icon="calendar" tone="aqua" />
-      <KpiCard label="Caja menor" :value="money(t?.pettyCash)" icon="cash" :hint="user.isAdmin ? `Gerencia ${money(t?.management)}` : undefined" />
+      <KpiCard label="Caja menor" :value="money(t?.pettyCash)" icon="cash" :hint="user.canManageCosts ? `Gerencia ${money(t?.management)}` : undefined" />
     </KpiRow>
 
     <FilterBar>
@@ -119,7 +119,7 @@ async function repeatFixed() {
         <span class="field__label">Tipo</span>
         <ChoiceChips :model-value="filters.kind || ''" :options="[{ value: '', label: 'Fijos y variables' }, ...options(expenseKind)]" label="Tipo" small @update:model-value="filters.kind = $event as typeof filters.kind" />
       </div>
-      <div v-if="user.isAdmin" class="field fchips">
+      <div v-if="user.canManageCosts" class="field fchips">
         <span class="field__label">Pagado desde</span>
         <ChoiceChips :model-value="filters.paidFrom || ''" :options="[{ value: '', label: 'Todos' }, ...options(paidFrom)]" label="Pagado desde" small @update:model-value="filters.paidFrom = $event as typeof filters.paidFrom" />
       </div>
