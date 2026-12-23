@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUserStore } from '@/stores/user'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { expenseCategory, paidFrom, paymentMethod } from '@/config/labels'
@@ -6,6 +7,7 @@ import { money, shortDate } from '@/utils/format'
 import type { Expense } from '@/types/api'
 
 defineProps<{ e: Expense; branchName: string; employeeName?: string }>()
+const user = useUserStore()
 const emit = defineEmits<{ edit: []; remove: [] }>()
 </script>
 
@@ -29,10 +31,10 @@ const emit = defineEmits<{ edit: []; remove: [] }>()
     </div>
     <div class="exp__end">
       <strong class="money">{{ money(e.amount) }}</strong>
-      <RouterLink v-if="e.payable" to="/admin/finanzas/pagos" class="exp__link">Cambiar en Pagos por realizar</RouterLink>
-      <span v-else class="exp__actions">
+      <RouterLink v-if="e.payable && user.isAdmin" to="/admin/finanzas/pagos" class="exp__link">Cambiar en Pagos por realizar</RouterLink>
+      <span v-else-if="!e.payable" class="exp__actions">
         <button type="button" class="btn btn--ghost btn--icon" aria-label="Editar gasto" @click="emit('edit')"><AppIcon name="edit" :size="18" /></button>
-        <button type="button" class="btn btn--ghost btn--icon" aria-label="Eliminar gasto" @click="emit('remove')"><AppIcon name="trash" :size="18" /></button>
+        <button type="button" class="btn btn--ghost btn--icon" v-if="user.role !== 'assistant'" aria-label="Eliminar gasto" @click="emit('remove')"><AppIcon name="trash" :size="18" /></button>
       </span>
     </div>
   </li>
