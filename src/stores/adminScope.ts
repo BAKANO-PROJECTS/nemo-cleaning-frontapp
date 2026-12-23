@@ -56,7 +56,7 @@ export const useAdminScope = defineStore('adminScope', {
       try {
         const [branches, operators] = await Promise.all([
           managementService.branches(),
-          managementService.users('operator').catch(() => [] as User[]),
+          useUserStore().role === 'dispatcher' ? [] : managementService.users('operator').catch(() => [] as User[]),
         ])
         this.branches = branches
         this.operators = operators
