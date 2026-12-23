@@ -45,7 +45,7 @@ function openDetail(m: number) {
             <KpiCard :label="`Ventas ${year}`" :value="money(data.total.sales)" icon="chart" />
             <KpiCard label="Costos y gastos" :value="money(data.total.totalExpenses)" icon="receipt" tone="warning" />
             <KpiCard label="Utilidad neta" :value="money(data.total.net)" icon="sparkles" :tone="data.total.net < 0 ? 'danger' : 'success'" />
-            <KpiCard label="Margen neto" :value="pct(data.total.margin)" icon="chart" tone="aqua" :hint="`Gastos/ventas ${pct(data.total.expenseRatio)}`" />
+            <KpiCard label="Margen neto" :value="data.total.sales ? pct(data.total.margin) : '—'" icon="chart" tone="aqua" :hint="`Costos y gastos / ventas ${data.total.sales ? pct(data.total.expenseRatio) : '—'}`" />
           </KpiRow>
           <p class="hint">Toca un mes en el encabezado para ver sus indicadores abajo.</p>
           <AnnualTable :data="data" :current="current" @pick="openDetail" />
