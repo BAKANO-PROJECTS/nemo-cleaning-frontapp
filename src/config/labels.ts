@@ -124,6 +124,9 @@ export const officeQuoteStatus: Record<OfficeQuoteStatus, Label> = {
 export const roleLabel: Record<Role, string> = {
   admin: 'Gerencia',
   manager: 'Administrador',
+  supervisor: 'Supervisor de agenda',
+  assistant: 'Asistente administrativo',
+  dispatcher: 'Despacho de insumos',
   operator: 'Operador',
 }
 
