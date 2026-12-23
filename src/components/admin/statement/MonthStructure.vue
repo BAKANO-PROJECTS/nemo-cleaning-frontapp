@@ -8,6 +8,7 @@ import type { StatementMonth } from '@/types/finance'
 /** "Indicadores del mes" + "Estructura financiera" (% de ventas por rubro) del Resumen Anual. */
 const props = defineProps<{ m: StatementMonth; month: string }>()
 const parts = computed(() => [
+  { label: 'Costos directos', value: props.m.directCosts },
   { label: 'Sueldos', value: props.m.salaries },
   { label: 'Gastos variables', value: props.m.variable },
   { label: 'Gastos fijos', value: props.m.fixed },
@@ -23,7 +24,9 @@ const share = (v: number) => (props.m.sales ? v / props.m.sales : 0)
       <h3>Indicadores de {{ monthLabel(month) }}</h3>
       <ul class="kv">
         <li><span>Ventas</span><strong class="money">{{ money(m.sales) }}</strong></li>
-        <li><span>Total gastos</span><strong class="money">{{ money(m.totalExpenses) }}</strong></li>
+        <li><span>Costos directos</span><strong class="money">{{ money(m.directCosts) }}</strong></li>
+        <li><span>Utilidad bruta</span><strong class="money">{{ money(m.gross) }}</strong></li>
+        <li><span>Costos y gastos</span><strong class="money">{{ money(m.totalExpenses) }}</strong></li>
         <li><span>Utilidad neta</span><strong class="money" :class="{ neg: m.net < 0 }">{{ money(m.net) }}</strong></li>
         <li><span>Margen neto</span><strong>{{ pct(m.margin) }}</strong></li>
         <li><span>Cobrado en el mes</span><strong class="money">{{ money(m.collected) }}</strong></li>
