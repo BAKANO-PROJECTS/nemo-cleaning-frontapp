@@ -13,10 +13,19 @@ export const useUserStore = defineStore('user', {
     isAuthenticated: (s) => Boolean(s.user),
     role: (s): Role | null => s.user?.role ?? null,
     isAdmin: (s) => s.user?.role === 'admin',
+    canManageCosts: (s) => s.user?.role === 'admin' || s.user?.role === 'assistant',
     isManager: (s) => s.user?.role === 'manager',
     isOperator: (s) => s.user?.role === 'operator',
     /** Ruta de inicio según el rol: el operador solo ve sus servicios. */
-    home: (s) => (s.user?.role === 'operator' ? '/admin/mis-servicios' : '/admin'),
+    home: (s) => {
+      switch (s.user?.role) {
+        case 'operator': return '/admin/mis-servicios'
+        case 'supervisor': return '/admin/agenda'
+        case 'assistant': return '/admin/gastos'
+        case 'dispatcher': return '/admin/insumos'
+        default: return '/admin'
+      }
+    },
   },
 
   actions: {
