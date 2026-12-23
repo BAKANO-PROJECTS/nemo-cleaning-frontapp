@@ -20,10 +20,10 @@ const title = computed(() => route.meta.title || 'Panel')
 onMounted(() => {
   if (user.isOperator) return
   scope.load()
-  whatsapp.start()
+  if (user.isAdmin || user.isManager) whatsapp.start()
 })
 onBeforeUnmount(() => whatsapp.stop())
-watch(() => scope.branch, () => !user.isOperator && whatsapp.refresh())
+watch(() => scope.branch, () => (user.isAdmin || user.isManager) && whatsapp.refresh())
 watch(() => route.path, () => (drawer.value = false))
 </script>
 
