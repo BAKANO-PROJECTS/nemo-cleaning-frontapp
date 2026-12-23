@@ -29,7 +29,7 @@ const toggle = (k: string) => (open.value = open.value === k ? null : k)
     <template v-else-if="data">
       <KpiRow>
         <KpiCard label="Ventas" :value="money(data.summary.sales)" icon="chart" />
-        <KpiCard label="Total gastos" :value="money(data.summary.totalExpenses)" icon="receipt" tone="warning" />
+        <KpiCard label="Costos y gastos" :value="money(data.summary.totalExpenses)" icon="receipt" tone="warning" />
         <KpiCard label="Utilidad neta" :value="money(data.summary.net)" icon="sparkles" :tone="data.summary.net < 0 ? 'danger' : 'success'" />
         <KpiCard label="Margen neto" :value="pct(data.summary.margin)" icon="chart" tone="aqua" />
       </KpiRow>
@@ -38,12 +38,12 @@ const toggle = (k: string) => (open.value = open.value === k ? null : k)
         <thead><tr><th>Resumen financiero</th><th class="num">Valor</th><th class="num">% de ventas</th></tr></thead>
         <tbody>
           <tr class="is-key"><td>Ventas</td><td class="num">{{ money(data.summary.sales) }}</td><td class="num">100%</td></tr>
-          <tr v-for="r in [['Sueldos', data.summary.salaries], ['Gastos variables', data.summary.variable], ['Gastos fijos', data.summary.fixed], ['Comisiones', data.summary.commissions]]" :key="r[0]">
+          <tr v-for="r in [['Costos directos', data.summary.directCosts], ['Utilidad bruta', data.summary.gross], ['Sueldos', data.summary.salaries], ['Gastos variables', data.summary.variable], ['Gastos fijos', data.summary.fixed], ['Comisiones', data.summary.commissions]]" :key="r[0]">
             <td>{{ r[0] }}</td>
             <td class="num">{{ money(Number(r[1])) }}</td>
             <td class="num">{{ data.summary.sales ? pct(Number(r[1]) / data.summary.sales) : '—' }}</td>
           </tr>
-          <tr class="is-total"><td>Total gastos</td><td class="num">{{ money(data.summary.totalExpenses) }}</td><td class="num">{{ pct(data.summary.expenseRatio) }}</td></tr>
+          <tr class="is-total"><td>Costos y gastos</td><td class="num">{{ money(data.summary.totalExpenses) }}</td><td class="num">{{ pct(data.summary.expenseRatio) }}</td></tr>
           <tr class="is-key"><td>Utilidad neta</td><td class="num" :class="{ neg: data.summary.net < 0 }">{{ money(data.summary.net) }}</td><td class="num">{{ pct(data.summary.margin) }}</td></tr>
         </tbody>
       </SheetTable>
@@ -61,7 +61,7 @@ const toggle = (k: string) => (open.value = open.value === k ? null : k)
         </tbody>
       </SheetTable>
 
-      <template v-for="g in [{ key: 'variable', title: 'Detalle de gastos variables', block: data.variable }, { key: 'fixed', title: 'Detalle de gastos fijos', block: data.fixed }]" :key="g.key">
+      <template v-for="g in [{ key: 'costs', title: 'Detalle de costos directos', block: data.directCosts }, { key: 'variable', title: 'Detalle de gastos variables', block: data.variable }, { key: 'fixed', title: 'Detalle de gastos fijos', block: data.fixed }]" :key="g.key">
         <SectionHead :title="g.title" text="Toca una categoría para ver cada gasto." />
         <SheetTable :caption="g.title" compact>
           <thead><tr><th>Concepto</th><th class="num">Valor</th><th class="num">% del rubro</th></tr></thead>
