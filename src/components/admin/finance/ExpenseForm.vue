@@ -106,10 +106,10 @@ async function onFile(file: File) {
         <span class="field__label">Pagado desde</span>
         <ChoiceChips
           :model-value="form.paidFrom"
-          :options="user.isAdmin ? paidFromChoices : paidFromChoices.filter((o) => o.value === form.paidFrom)"
+          :options="user.canManageCosts ? paidFromChoices : paidFromChoices.filter((o) => o.value === form.paidFrom)"
           label="Pagado desde"
           small
-          @update:model-value="user.isAdmin && (form.paidFrom = $event as typeof form.paidFrom)"
+          @update:model-value="user.canManageCosts && (form.paidFrom = $event as typeof form.paidFrom)"
         />
       </div>
       <div class="field">
