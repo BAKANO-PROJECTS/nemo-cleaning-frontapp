@@ -35,7 +35,7 @@ export interface Branch {
   zones?: string[]
 }
 
-export type Role = 'admin' | 'manager' | 'operator'
+export type Role = 'admin' | 'manager' | 'operator' | 'supervisor' | 'assistant' | 'dispatcher'
 
 export interface User {
   _id: ID
