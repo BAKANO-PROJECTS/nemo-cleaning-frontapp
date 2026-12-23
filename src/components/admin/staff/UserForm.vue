@@ -70,7 +70,21 @@ watch(
   },
 )
 
-const roleHint: Record<Role, string> = { admin: 'Ve todo', manager: 'Ve su sucursal', operator: 'Ve sus servicios' }
+const roleHint: Record<Role, string> = {
+  admin: 'Ve todo', manager: 'Ve su sucursal', operator: 'Ve sus servicios',
+  supervisor: 'Agenda y gestiona reservas en las sucursales asignadas',
+  assistant: 'Registra costos y gastos y concilia cuentas por sucursal',
+  dispatcher: 'Registra entregas y consulta el reporte de insumos',
+}
+function chooseRole(role: Role) {
+  form.role = role
+  if (!props.user && ['supervisor', 'assistant', 'dispatcher'].includes(role)) {
+    form.position = role === 'supervisor' ? 'supervisor' : role === 'assistant' ? 'base_assistant' : ''
+    form.commissions = false
+    if (role === 'supervisor' && !form.branches.length)
+      form.branches = scope.branches.filter((b) => b.active && ['samborondon', 'via-a-la-costa'].includes(b.slug)).map((b) => b._id)
+  }
+}
 const roleOptions = options(roleLabel).map((o) => ({ ...o, hint: roleHint[o.value] }))
 const positionOptions = [
   { value: '', label: 'Sin cargo' },
@@ -117,6 +131,8 @@ async function save() {
   saving.value = true
   try {
     const body: UserInput = payload()
+    if (['supervisor', 'assistant', 'dispatcher'].includes(body.role) && !body.branches.length)
+      throw new Error('Asigna al menos una sucursal')
     if (password.value && password.value.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres')
     if (props.user) await managementService.updateUser(props.user._id, body)
     else await managementService.createUser({ ...body, ...(password.value ? { password: password.value } : {}) })
@@ -168,8 +184,8 @@ async function save() {
       </section>
       <div class="field">
         <span class="field__label">Rol</span>
-        <ChoiceChips :options="roleOptions" :model-value="form.role" label="Rol" @update:model-value="form.role = $event as Role" />
-        <span class="field__hint">{{ roleLabel[form.role] }}: {{ roleHint[form.role].toLowerCase() }}.</span>
+        <ChoiceChips :options="roleOptions" :model-value="form.role" label="Rol" @update:model-value="chooseRole($event as Role)" />
+        <span class="field__hint">{{ roleHint[form.role] }}.</span>
       </div>
       <div class="field">
         <span class="field__label">Color en la agenda</span>
