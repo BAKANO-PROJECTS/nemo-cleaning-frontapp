@@ -26,11 +26,13 @@ watch(() => props.current, reveal)
 type K = keyof StatementMonth
 const rows: { key: K; label: string; kind?: string; ratio?: boolean; signed?: boolean }[] = [
   { key: 'sales', label: 'Ventas / Producción', kind: 'key' },
+  { key: 'directCosts', label: 'Costos directos' },
+  { key: 'gross', label: 'Utilidad bruta', kind: 'key', signed: true },
   { key: 'salaries', label: 'Sueldos' },
   { key: 'variable', label: 'Gastos variables' },
   { key: 'fixed', label: 'Gastos fijos' },
   { key: 'commissions', label: 'Comisiones' },
-  { key: 'totalExpenses', label: 'Total gastos', kind: 'total' },
+  { key: 'totalExpenses', label: 'Costos y gastos', kind: 'total' },
   { key: 'net', label: 'UTILIDAD NETA', kind: 'key', signed: true },
   { key: 'margin', label: 'Margen neto', ratio: true },
   { key: 'expenseRatio', label: 'Gastos / ventas', ratio: true },
