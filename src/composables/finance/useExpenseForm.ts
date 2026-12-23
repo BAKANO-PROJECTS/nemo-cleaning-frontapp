@@ -33,7 +33,7 @@ export function useExpenseForm(props: { open: boolean; expense: Expense | null }
       description: '',
       amount: 0,
       paymentMethod: 'cash',
-      paidFrom: user.isAdmin ? 'management' : 'petty_cash',
+      paidFrom: user.canManageCosts ? 'management' : 'petty_cash',
       supplier: '',
       receiptUrl: '',
       kind: 'variable',
@@ -100,7 +100,7 @@ export function useExpenseForm(props: { open: boolean; expense: Expense | null }
       const { deferred, count, first, ...rest } = form
       const body = {
         ...rest,
-        paidFrom: user.isAdmin ? form.paidFrom : 'petty_cash',
+        paidFrom: user.canManageCosts ? form.paidFrom : 'petty_cash',
         employee: isAdvance.value ? form.employee : null,
         recurring: form.kind === 'fixed' && form.recurring,
         ...(deferred && !props.expense ? { installments: { count, first } } : {}),
