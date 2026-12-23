@@ -153,6 +153,8 @@ export interface PayrollList {
 }
 
 export interface StatementMonth {
+  directCosts: number
+  gross: number
   month: number
   sales: number
   collected: number
@@ -188,6 +190,7 @@ export interface DetailCategory {
 }
 
 export interface MonthlyDetail {
+  directCosts: { total: number; categories: DetailCategory[] }
   month: string
   summary: StatementMonth
   salaries: { total: number; rows: { name: string; position: string; amount: number; share: number; source: string }[] }
