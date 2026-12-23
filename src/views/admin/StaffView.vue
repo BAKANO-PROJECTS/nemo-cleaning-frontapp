@@ -13,7 +13,7 @@ import type { Role } from '@/types/api'
 
 const scope = useAdminScope()
 const { items, loading, editing, formOpen, open, onSaved } = useCrudList(() => managementService.users())
-const order: Role[] = ['admin', 'manager', 'operator']
+const order: Role[] = ['admin', 'manager', 'supervisor', 'assistant', 'dispatcher', 'operator']
 // Con el historial hay muchos lavadores que ya no trabajan: por defecto solo los activos.
 const show = ref('active')
 const tabs = computed(() => [
@@ -26,7 +26,7 @@ const sorted = computed(() =>
     .filter((u) => show.value === 'all' || (show.value === 'active') === u.active)
     .sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role) || a.name.localeCompare(b.name)),
 )
-const tone = { admin: 'navy', manager: 'info', operator: 'aqua' } as const
+const tone = { admin: 'navy', manager: 'info', supervisor: 'info', assistant: 'navy', dispatcher: 'aqua', operator: 'aqua' } as const
 const branchNames = (ids: string[]) => ids.map((id) => scope.branchName(id)).filter(Boolean).join(', ')
 </script>
 
