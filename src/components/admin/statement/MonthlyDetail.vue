@@ -31,20 +31,20 @@ const toggle = (k: string) => (open.value = open.value === k ? null : k)
         <KpiCard label="Ventas" :value="money(data.summary.sales)" icon="chart" />
         <KpiCard label="Costos y gastos" :value="money(data.summary.totalExpenses)" icon="receipt" tone="warning" />
         <KpiCard label="Utilidad neta" :value="money(data.summary.net)" icon="sparkles" :tone="data.summary.net < 0 ? 'danger' : 'success'" />
-        <KpiCard label="Margen neto" :value="pct(data.summary.margin)" icon="chart" tone="aqua" />
+        <KpiCard label="Margen neto" :value="data.summary.sales ? pct(data.summary.margin) : '—'" icon="chart" tone="aqua" />
       </KpiRow>
 
       <SheetTable caption="Resumen financiero" compact>
         <thead><tr><th>Resumen financiero</th><th class="num">Valor</th><th class="num">% de ventas</th></tr></thead>
         <tbody>
-          <tr class="is-key"><td>Ventas</td><td class="num">{{ money(data.summary.sales) }}</td><td class="num">100%</td></tr>
+          <tr class="is-key"><td>Ventas</td><td class="num">{{ money(data.summary.sales) }}</td><td class="num">{{ data.summary.sales ? '100%' : '—' }}</td></tr>
           <tr v-for="r in [['Costos directos', data.summary.directCosts], ['Utilidad bruta', data.summary.gross], ['Sueldos', data.summary.salaries], ['Gastos variables', data.summary.variable], ['Gastos fijos', data.summary.fixed], ['Comisiones', data.summary.commissions]]" :key="r[0]">
             <td>{{ r[0] }}</td>
             <td class="num">{{ money(Number(r[1])) }}</td>
             <td class="num">{{ data.summary.sales ? pct(Number(r[1]) / data.summary.sales) : '—' }}</td>
           </tr>
-          <tr class="is-total"><td>Costos y gastos</td><td class="num">{{ money(data.summary.totalExpenses) }}</td><td class="num">{{ pct(data.summary.expenseRatio) }}</td></tr>
-          <tr class="is-key"><td>Utilidad neta</td><td class="num" :class="{ neg: data.summary.net < 0 }">{{ money(data.summary.net) }}</td><td class="num">{{ pct(data.summary.margin) }}</td></tr>
+          <tr class="is-total"><td>Costos y gastos</td><td class="num">{{ money(data.summary.totalExpenses) }}</td><td class="num">{{ data.summary.sales ? pct(data.summary.expenseRatio) : '—' }}</td></tr>
+          <tr class="is-key"><td>Utilidad neta</td><td class="num" :class="{ neg: data.summary.net < 0 }">{{ money(data.summary.net) }}</td><td class="num">{{ data.summary.sales ? pct(data.summary.margin) : '—' }}</td></tr>
         </tbody>
       </SheetTable>
 
@@ -57,7 +57,7 @@ const toggle = (k: string) => (open.value = open.value === k ? null : k)
             <td class="num">{{ money(r.amount) }}</td><td class="num">{{ pct(r.share) }}</td>
           </tr>
           <tr v-if="!data.salaries.rows.length"><td colspan="3" class="muted">Sin nómina cargada para este mes (se abre en Nómina).</td></tr>
-          <tr class="is-total"><td>Total nómina</td><td class="num">{{ money(data.salaries.total) }}</td><td class="num">100%</td></tr>
+          <tr class="is-total"><td>Total nómina</td><td class="num">{{ money(data.salaries.total) }}</td><td class="num">{{ data.salaries.total ? '100%' : '—' }}</td></tr>
         </tbody>
       </SheetTable>
 
