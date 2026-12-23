@@ -13,8 +13,9 @@ export function useAdminNav() {
   const whatsapp = useWhatsappInbox()
 
   const items = computed(() => adminNav.filter((i) => user.hasRole(i.roles)))
-  const tabs = computed(() => items.value.filter((i) => i.tab))
-  const rest = computed(() => items.value.filter((i) => !i.tab))
+  const isTab = (i: NavItem) => ['supervisor', 'assistant', 'dispatcher'].includes(user.role || '') ? i.to !== '/admin/cuenta' : i.tab
+  const tabs = computed(() => items.value.filter(isTab))
+  const rest = computed(() => items.value.filter((i) => !isTab(i)))
 
   function isActive(to: string) {
     const path = router.currentRoute.value.path
