@@ -14,6 +14,9 @@ import DetailOperation from '@/components/admin/operation/DetailOperation.vue'
 import { useBookingDetail } from '@/composables/admin/useBookingDetail'
 import type { ManualPaymentInput, PaymentReviewEvidence } from '@/services/bookings.service'
 
+import { useUserStore } from '@/stores/user'
+
+const user = useUserStore()
 const route = useRoute()
 const { booking, loading, error, saving, load, update, setStatus, addPayment, reviewPayment } = useBookingDetail(String(route.params.id))
 const payOpen = ref(false)
@@ -54,8 +57,8 @@ async function onApprove(evidence: PaymentReviewEvidence) {
       <DetailHeader :booking="booking" />
       <div class="detail__grid">
         <div class="detail__col">
-          <DetailItems :booking="booking" :saving="saving" :locked="locked" @save="update($event, 'Servicios actualizados')" />
-          <DetailPayments :booking="booking" :saving="saving" @add="payOpen = true" @review="onReview" />
+          <DetailItems :booking="booking" :saving="saving" :locked="locked || user.role === 'supervisor'" @save="update($event, 'Servicios actualizados')" />
+          <DetailPayments v-if="user.role !== 'supervisor'" :booking="booking" :saving="saving" @add="payOpen = true" @review="onReview" />
           <DetailHistory :history="booking.history" />
         </div>
         <div class="detail__col">
@@ -67,11 +70,11 @@ async function onApprove(evidence: PaymentReviewEvidence) {
             @reschedule="(date, time) => update({ date, time }, 'Reserva reprogramada')"
             @operators="(ids) => update({ operators: ids }, 'Operadores asignados')"
           />
-          <DetailOperation :booking="booking" @changed="load" />
+          <DetailOperation v-if="user.role !== 'supervisor'" :booking="booking" @changed="load" />
         </div>
       </div>
-      <PaymentFormSheet :open="payOpen" :balance="booking.balance" :saving="saving" @close="payOpen = false" @submit="onPay" />
-      <ApprovePaymentSheet
+      <PaymentFormSheet v-if="user.role !== 'supervisor'" :open="payOpen" :balance="booking.balance" :saving="saving" @close="payOpen = false" @submit="onPay" />
+      <ApprovePaymentSheet v-if="user.role !== 'supervisor'"
         :payment="approving"
         :busy="saving"
         :fallback-proof="booking.transferProofUrl"
