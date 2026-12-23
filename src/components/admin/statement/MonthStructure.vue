@@ -28,7 +28,7 @@ const share = (v: number) => (props.m.sales ? v / props.m.sales : 0)
         <li><span>Utilidad bruta</span><strong class="money">{{ money(m.gross) }}</strong></li>
         <li><span>Costos y gastos</span><strong class="money">{{ money(m.totalExpenses) }}</strong></li>
         <li><span>Utilidad neta</span><strong class="money" :class="{ neg: m.net < 0 }">{{ money(m.net) }}</strong></li>
-        <li><span>Margen neto</span><strong>{{ pct(m.margin) }}</strong></li>
+        <li><span>Margen neto</span><strong>{{ m.sales ? pct(m.margin) : '—' }}</strong></li>
         <li><span>Cobrado en el mes</span><strong class="money">{{ money(m.collected) }}</strong></li>
       </ul>
     </article>
