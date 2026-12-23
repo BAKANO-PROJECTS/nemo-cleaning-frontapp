@@ -3,7 +3,6 @@ import { computed, ref, toRef } from 'vue'
 import KpiCard from '@/components/admin/common/KpiCard.vue'
 import SegTabs from '@/components/admin/finance/SegTabs.vue'
 import KpiRow from '@/components/admin/sheet/KpiRow.vue'
-import PageIntro from '@/components/admin/sheet/PageIntro.vue'
 import AnnualTable from '@/components/admin/statement/AnnualTable.vue'
 import MonthStructure from '@/components/admin/statement/MonthStructure.vue'
 import MonthlyDetail from '@/components/admin/statement/MonthlyDetail.vue'
@@ -31,7 +30,6 @@ function openDetail(m: number) {
 
 <template>
   <section :class="{ 'is-stale': loading && !!data }" :aria-busy="loading">
-    <PageIntro text="Estado de resultados como el Resumen Anual: ventas = producción, menos sueldos, gastos variables, gastos fijos y comisiones. Por sucursal o consolidado (elige arriba)." />
     <SegTabs v-model="tab" :tabs="[{ value: 'anual', label: 'Resumen anual' }, { value: 'mes', label: 'Detalle mensual' }]" />
 
     <Transition name="fade" mode="out-in">
@@ -45,7 +43,7 @@ function openDetail(m: number) {
         <template v-else-if="data">
           <KpiRow>
             <KpiCard :label="`Ventas ${year}`" :value="money(data.total.sales)" icon="chart" />
-            <KpiCard label="Total gastos" :value="money(data.total.totalExpenses)" icon="receipt" tone="warning" />
+            <KpiCard label="Costos y gastos" :value="money(data.total.totalExpenses)" icon="receipt" tone="warning" />
             <KpiCard label="Utilidad neta" :value="money(data.total.net)" icon="sparkles" :tone="data.total.net < 0 ? 'danger' : 'success'" />
             <KpiCard label="Margen neto" :value="pct(data.total.margin)" icon="chart" tone="aqua" :hint="`Gastos/ventas ${pct(data.total.expenseRatio)}`" />
           </KpiRow>
