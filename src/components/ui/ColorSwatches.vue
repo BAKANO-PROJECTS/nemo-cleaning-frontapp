@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 
 /**
- * Selector de color con muestras redondas (reemplaza al `<input type="color">`).
+ * Selector de color con muestras redondas.
  * v-model = hex. Si el valor actual no está en la paleta, se agrega al inicio.
  */
 const PALETTE = [
