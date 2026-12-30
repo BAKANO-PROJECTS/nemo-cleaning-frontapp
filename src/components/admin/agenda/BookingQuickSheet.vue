@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { itemLabel } from '@/utils/pricing'
 import { ref, watch } from 'vue'
 import BaseSheet from '@/components/ui/BaseSheet.vue'
@@ -58,12 +59,10 @@ async function save() {
       </ul>
       <p v-if="booking.notes" class="quick__notes">{{ booking.notes }}</p>
 
-      <label class="field">
+      <div class="field">
         <span class="field__label">Cambiar estado</span>
-        <select v-model="status">
-          <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
-        </select>
-      </label>
+        <BaseSelect v-model="status" label="Cambiar estado" :options="statuses" />
+      </div>
     </div>
     <template #footer>
       <RouterLink v-if="booking" :to="`/admin/pedidos/${booking._id}`" class="btn btn--ghost">Ver detalle</RouterLink>
