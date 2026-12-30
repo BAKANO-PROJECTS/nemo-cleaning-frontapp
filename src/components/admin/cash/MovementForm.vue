@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import BaseSheet from '@/components/ui/BaseSheet.vue'
 import MoneyField from '@/components/admin/finance/MoneyField.vue'
@@ -61,35 +63,42 @@ async function save() {
   <BaseSheet :open="open" title="Nuevo movimiento de caja" @close="emit('close')">
     <form id="move-form" class="form" @submit.prevent="save">
       <p class="tip">Los cobros en efectivo y los gastos de caja menor ya entran solos. Aquí va todo lo demás.</p>
-      <label class="field">
+      <div class="field">
         <span class="field__label">Concepto</span>
-        <select v-model="form.concept">
-          <option v-for="[k, c] in concepts" :key="k" :value="k">{{ c.label }}</option>
-        </select>
-      </label>
+        <BaseSelect
+          v-model="form.concept"
+          label="Concepto"
+          :options="concepts.map(([value, c]) => ({ value, label: c.label }))"
+        />
+      </div>
       <div v-if="fixedDirection === 'both'" class="dir" role="radiogroup" aria-label="Tipo de movimiento">
         <label class="check"><input v-model="form.direction" type="radio" value="in" /> Ingreso (entra a caja)</label>
         <label class="check"><input v-model="form.direction" type="radio" value="out" /> Egreso (sale de caja)</label>
       </div>
       <p v-else class="dir-fixed">{{ form.direction === 'in' ? 'Entra dinero a la caja' : 'Sale dinero de la caja' }}</p>
       <div class="form-row">
-        <label class="field"><span class="field__label">Fecha</span><input v-model="form.date" type="date" required /></label>
+        <div class="field"><span class="field__label">Fecha</span><DatePicker v-model="form.date" label="Fecha" /></div>
         <MoneyField v-model="form.amount" label="Monto" required />
       </div>
       <div class="form-row">
-        <label class="field">
+        <div class="field">
           <span class="field__label">Sucursal</span>
-          <select v-model="form.branch" required>
-            <option v-for="b in scope.visibleBranches" :key="b._id" :value="b._id">{{ b.name }}</option>
-          </select>
-        </label>
-        <label class="field">
+          <BaseSelect
+            v-model="form.branch"
+            label="Sucursal"
+            :options="scope.visibleBranches.map(b => ({ value: b._id, label: b.name }))"
+            required
+          />
+        </div>
+        <div class="field">
           <span class="field__label">Operador (opcional)</span>
-          <select v-model="form.operator">
-            <option :value="null">—</option>
-            <option v-for="o in scope.operators" :key="o._id" :value="o._id">{{ o.name }}</option>
-          </select>
-        </label>
+          <BaseSelect
+            :model-value="form.operator || ''"
+            label="Operador (opcional)"
+            :options="[{ value: '', label: 'Sin operador' }, ...scope.operators.map(o => ({ value: o._id, label: o.name }))]"
+            @change="form.operator = String($event) || null"
+          />
+        </div>
       </div>
       <label class="field">
         <span class="field__label">Detalle</span>
