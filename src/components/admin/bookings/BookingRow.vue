@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import { itemLabel } from '@/utils/pricing'
-import AppIcon from '@/components/ui/AppIcon.vue'
 import BookingBadges from '@/components/admin/common/BookingBadges.vue'
 import { money, shortDate, settledLabel } from '@/utils/format'
-import { useAdminScope } from '@/stores/adminScope'
 import type { Booking } from '@/types/api'
 
 defineProps<{ booking: Booking }>()
-const scope = useAdminScope()
-
-function branchName(b: Booking) {
-  return typeof b.branch === 'string' ? scope.branchName(b.branch) : b.branch?.name || ''
-}
 </script>
 
 <template>
@@ -28,7 +21,6 @@ function branchName(b: Booking) {
       <span class="row__items">{{ booking.items.map(itemLabel).join(', ') }}</span>
       <span class="row__meta">
         <BookingBadges :status="booking.status" :payment="booking.paymentStatus" :settled="settledLabel(booking)" :source="booking.source" />
-        <span v-if="branchName(booking)" class="row__branch"><AppIcon name="store" :size="14" /> {{ branchName(booking) }}</span>
         <span v-for="o in booking.operators" :key="o._id" class="row__op">
           <span class="row__dot" :style="{ background: o.color || '#1E2D3A' }"></span>{{ o.name }}
         </span>
@@ -116,7 +108,6 @@ function branchName(b: Booking) {
     color: $ink-muted;
   }
 
-  &__branch,
   &__op {
     display: inline-flex;
     align-items: center;
