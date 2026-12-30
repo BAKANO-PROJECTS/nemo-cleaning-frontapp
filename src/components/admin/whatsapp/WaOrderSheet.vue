@@ -8,14 +8,12 @@ import BookingBadges from '@/components/admin/common/BookingBadges.vue'
 import ChoiceChips from '@/components/admin/operation/ChoiceChips.vue'
 import WaPaymentFields from './WaPaymentFields.vue'
 import { useWaOrderSheet } from '@/composables/whatsapp/useWaOrderSheet'
-import { useAdminScope } from '@/stores/adminScope'
 import { money, settledLabel, shortDate } from '@/utils/format'
 import type { WaOrder } from '@/types/whatsapp'
 
 /** Hoja de acciones del pedido: todo sin salir de la bandeja (en el celular, hoja inferior). */
 const props = defineProps<{ order: WaOrder | null }>()
 const emit = defineEmits<{ close: []; saved: [order: WaOrder] }>()
-const scope = useAdminScope()
 const s = useWaOrderSheet(toRef(props, 'order'), (o) => emit('saved', o))
 const o = computed(() => props.order)
 const pending = computed(() => o.value?.status === 'pending')
@@ -45,7 +43,7 @@ const pending = computed(() => o.value?.status === 'pending')
       </div>
 
       <section class="wos__sum">
-        <p><AppIcon name="calendar" :size="15" /> <span class="cap">{{ shortDate(o.date) }}</span> · {{ o.time }}<template v-if="scope.branchName(o.branch)"> · {{ scope.branchName(o.branch) }}</template></p>
+        <p><AppIcon name="calendar" :size="15" /> <span class="cap">{{ shortDate(o.date) }}</span> · {{ o.time }}</p>
         <p v-if="o.address || o.zone"><AppIcon name="pin" :size="15" /> {{ [o.address, o.zone].filter(Boolean).join(' · ') }}</p>
         <p v-if="gpsUrl(o.location)">
           <AppIcon name="navigation" :size="15" />
