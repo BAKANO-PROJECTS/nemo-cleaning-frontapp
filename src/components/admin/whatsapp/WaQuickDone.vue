@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AnimatedCheck from '@/components/booking/AnimatedCheck.vue'
-import { useAdminScope } from '@/stores/adminScope'
 import { useToastStore } from '@/stores/toast'
 import { money, shortDate, whatsappUrl } from '@/utils/format'
 import { confirmationMessage, copyText } from '@/utils/whatsapp'
@@ -11,7 +10,6 @@ import type { WaOrder } from '@/types/whatsapp'
 /** Pedido rápido guardado: confirmación al cliente por WhatsApp y siguiente pedido. */
 const props = defineProps<{ order: WaOrder; paid: boolean }>()
 const emit = defineEmits<{ again: [] }>()
-const scope = useAdminScope()
 const toast = useToastStore()
 
 const paymentText = computed(() => {
@@ -28,7 +26,6 @@ const text = computed(() =>
     date: props.order.date,
     time: props.order.time,
     total: props.order.total,
-    branchName: scope.branchName(props.order.branch),
     address: props.order.address,
     reference: props.order.reference,
     zone: props.order.zone,
