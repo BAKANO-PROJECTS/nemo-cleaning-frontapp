@@ -68,13 +68,13 @@ async function pass(r: GoalCommissionRow) {
   <div class="gc">
     <div class="gc__top">
       <MonthNav v-model="month" />
-      <div v-if="sheet" class="gc__pcts">
+      <div v-if="sheet?.items.some(r => r.commissionPercent == null)" class="gc__pcts">
         <span v-for="p in sheet.percents" :key="p.branch" class="gc__pct"><b>{{ p.percent }} %</b> {{ p.name }}</span>
         <button type="button" class="btn btn--ghost btn--sm" @click="emit('how')"><AppIcon name="settings" :size="15" /> Cambiar</button>
       </div>
     </div>
 
-    <p class="gc__rule"><AppIcon name="info" :size="18" /> <span>Se aplica el porcentaje individual sobre el excedente de servicios completados. Si no hay porcentaje individual, rige el de la sucursal. Al alcanzar la meta la comisión es $0.</span></p>
+    <p class="gc__rule"><AppIcon name="info" :size="18" /> <span>Se aplica el porcentaje individual sobre el excedente de servicios completados. Si no supera la meta, la comisión es $0.</span></p>
 
     <KpiRow v-if="sheet">
       <KpiCard label="Comisión del mes" :value="money(sheet.summary.commission)" icon="wallet" tone="success" :hint="`${sheet.summary.overGoal} pasaron su meta`" />
@@ -118,7 +118,7 @@ async function pass(r: GoalCommissionRow) {
           <template v-if="r.extraDays"> · {{ r.extraDays }} trabajados · Total con comisión {{ money(r.commission + r.extraAmount) }}</template>
         </p>
 
-        <ul v-if="r.excess > 0" class="gc__calc">
+        <ul v-if="r.excess > 0 && r.commissionPercent == null" class="gc__calc">
           <li v-for="b in r.branches" :key="b.branch">
             <span>{{ b.name }}</span>
             <span class="gc__formula">{{ money(b.excess) }} sobre la meta × {{ b.percent }} %</span>
