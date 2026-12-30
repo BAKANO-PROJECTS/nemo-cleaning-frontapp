@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import ServicePicker from '@/components/booking/ServicePicker.vue'
 import FileDrop from '@/components/ui/FileDrop.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -7,12 +8,10 @@ import OperatorChips from '@/components/admin/bookings/OperatorChips.vue'
 import CustomerSearch from '@/components/admin/bookings/CustomerSearch.vue'
 import LocationPicker from '@/components/booking/LocationPicker.vue'
 import { useBookingForm } from '@/composables/admin/useBookingForm'
-import { useAdminScope } from '@/stores/adminScope'
 import { useToastStore } from '@/stores/toast'
 import { bookingStatus, options, paymentMethod } from '@/config/labels'
 import { money } from '@/utils/format'
 
-const scope = useAdminScope()
 const toast = useToastStore()
 const { form, cart, services, picked, pickCustomer, subtotal, discountCents, total, busy, uploading, uploadProof, submit } = useBookingForm()
 const statuses = options(bookingStatus).filter((s) => ['pending', 'confirmed'].includes(s.value))
@@ -22,14 +21,7 @@ const methods = options(paymentMethod)
 <template>
   <form class="new" novalidate @submit.prevent="submit">
     <section class="card new__sec">
-      <h2>1. Sucursal y servicios</h2>
-      <label class="field">
-        <span class="field__label">Sucursal</span>
-        <select v-model="form.branch" required>
-          <option value="" disabled>Elige una sucursal</option>
-          <option v-for="b in scope.visibleBranches" :key="b._id" :value="b._id">{{ b.name }}</option>
-        </select>
-      </label>
+      <h2>1. Servicios</h2>
       <ServicePicker v-if="services.length" v-model="cart" :services="services" compact />
       <span v-else class="skeleton" style="height: 160px"></span>
     </section>
@@ -92,13 +84,11 @@ const methods = options(paymentMethod)
 
     <section class="card new__sec">
       <h2>5. Equipo y estado</h2>
-      <OperatorChips v-model="form.operators" :branch="form.branch" />
-      <label class="field">
+      <OperatorChips v-model="form.operators" />
+      <div class="field">
         <span class="field__label">Estado inicial</span>
-        <select v-model="form.status">
-          <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
-        </select>
-      </label>
+        <BaseSelect v-model="form.status" label="Estado inicial" :options="statuses" />
+      </div>
     </section>
 
     <div class="new__bar">
