@@ -88,7 +88,7 @@ async function confirmRemove() {
 <template>
   <div :class="{ 'is-stale': g.loading.value && !!g.data.value }">
     <div class="bar">
-      <YearNav v-model="g.year.value" :suffix="scope.branchName(scope.branch) || 'Todas las sucursales'" />
+      <YearNav v-model="g.year.value" :suffix="scope.branchName(scope.branch) || 'Consolidado'" />
       <button v-if="user.isAdmin" type="button" class="btn btn--primary btn--sm" @click="addOpen = true"><AppIcon name="plus" :size="16" /> Agregar colaborador</button>
     </div>
     <p class="tip">Escribe una comisión y pulsa Enter para guardarla. En meses con porcentaje individual, el valor manual reemplaza el cálculo de esa persona y sede. Los días adicionales se suman aparte.</p>
@@ -109,7 +109,6 @@ async function confirmRemove() {
       :status="g.status"
       :row-total="g.rowTotal"
       :current="current"
-      :show-branch="!scope.branch"
       caption="Comisiones por colaborador y mes"
       @commit="g.commit"
       @remove="removing = $event"
