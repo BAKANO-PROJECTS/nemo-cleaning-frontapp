@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import KpiCard from '@/components/admin/common/KpiCard.vue'
@@ -12,12 +14,21 @@ import ProductionTable from '@/components/admin/operation/ProductionTable.vue'
 import ProductionCards from '@/components/admin/operation/ProductionCards.vue'
 import RowSheet from '@/components/admin/operation/RowSheet.vue'
 import { useProductionBase, type RangePreset } from '@/composables/operation/useProductionBase'
+import { options } from '@/config/labels'
 import { paymentConfirmation } from '@/config/operationLabels'
 import { money } from '@/utils/format'
 import type { ProductionRow } from '@/types/operation'
 
 const b = useProductionBase()
 const { filters } = b
+const operatorOptions = computed(() => [
+  { value: '', label: 'Todos' },
+  ...(b.options.value?.operators || []).map(o => ({ value: o._id, label: o.name })),
+])
+const accountOptions = computed(() => [
+  { value: '', label: 'Todas' },
+  ...(b.options.value?.accounts || []).map(a => ({ value: a.label, label: a.label })),
+])
 const presets = [
   { value: 'today', label: 'Hoy' },
   { value: 'yesterday', label: 'Ayer' },
@@ -54,8 +65,8 @@ function onChanged() {
     <div class="range">
       <ChoiceChips v-model="presetModel" :options="presets" label="Periodo" small />
       <div class="range__dates">
-        <label class="field"><span class="field__label">Desde</span><input v-model="filters.from" type="date" @change="b.preset.value = 'custom'" /></label>
-        <label class="field"><span class="field__label">Hasta</span><input v-model="filters.to" type="date" @change="b.preset.value = 'custom'" /></label>
+        <div class="field"><span class="field__label">Desde</span><DatePicker v-model="filters.from" label="Desde" :max="filters.to" @update:model-value="b.preset.value = 'custom'" /></div>
+        <div class="field"><span class="field__label">Hasta</span><DatePicker v-model="filters.to" label="Hasta" :min="filters.from" @update:model-value="b.preset.value = 'custom'" /></div>
       </div>
     </div>
 
@@ -67,34 +78,30 @@ function onChanged() {
     </KpiRow>
 
     <FilterBar>
-      <label class="field">
+      <div class="field">
         <span class="field__label">Operador</span>
-        <select v-model="filters.operator">
-          <option value="">Todos</option>
-          <option v-for="o in b.options.value?.operators || []" :key="o._id" :value="o._id">{{ o.name }}</option>
-        </select>
-      </label>
-      <label class="field">
+        <BaseSelect v-model="filters.operator" label="Operador" :options="operatorOptions" />
+      </div>
+      <div class="field">
         <span class="field__label">Urbanización</span>
-        <select v-model="filters.zone">
-          <option value="">Todas</option>
-          <option v-for="z in b.zones.value" :key="z" :value="z">{{ z }}</option>
-        </select>
-      </label>
-      <label class="field">
+        <BaseSelect
+          v-model="filters.zone"
+          label="Urbanización"
+          :options="[{ value: '', label: 'Todas' }, ...b.zones.value.map(z => ({ value: z, label: z }))]"
+        />
+      </div>
+      <div class="field">
         <span class="field__label">Forma de pago</span>
-        <select v-model="filters.account">
-          <option value="">Todas</option>
-          <option v-for="a in b.options.value?.accounts || []" :key="a.label" :value="a.label">{{ a.label }}</option>
-        </select>
-      </label>
-      <label class="field">
+        <BaseSelect v-model="filters.account" label="Forma de pago" :options="accountOptions" />
+      </div>
+      <div class="field">
         <span class="field__label">Confirmación</span>
-        <select v-model="filters.confirmation">
-          <option value="">Todas</option>
-          <option v-for="(c, k) in paymentConfirmation" :key="k" :value="k">{{ c.label }}</option>
-        </select>
-      </label>
+        <BaseSelect
+          v-model="filters.confirmation"
+          label="Confirmación"
+          :options="[{ value: '', label: 'Todas' }, ...options(paymentConfirmation)]"
+        />
+      </div>
       <label class="field">
         <span class="field__label">Buscar</span>
         <input v-model="filters.q" type="search" placeholder="Cliente o código" />
