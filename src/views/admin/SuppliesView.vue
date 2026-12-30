@@ -61,7 +61,6 @@ async function save() {
     open.value = false
     toast.success('Entrega registrada')
     query.value = ''
-    if (scope.branch && scope.branch !== f.branch) scope.setBranch(f.branch)
     if (month.value !== f.date.slice(0, 7)) month.value = f.date.slice(0, 7)
     else await load()
   } catch (e) {
