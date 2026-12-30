@@ -13,16 +13,19 @@ import { options, roleLabel } from '@/config/labels'
 import { errorMessage } from '@/utils/format'
 import type { Role, User } from '@/types/api'
 
-const props = defineProps<{ open: boolean; user: User | null; people?: User[] }>()
+const props = defineProps<{ open: boolean; user: User | null; people?: User[]; accessOnly: boolean }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 const scope = useAdminScope()
 const toast = useToastStore()
 const saving = ref(false)
 
-// Contraseña: al crear es opcional; al editar se cambia aparte, en cualquier momento.
+const title = computed(() => {
+  if (props.accessOnly) return props.user?.email ? 'Gestionar acceso' : 'Crear acceso'
+  return props.user ? 'Editar persona' : 'Nueva persona'
+})
 const password = ref('')
 const showPassword = ref(false)
-const savingPassword = ref(false)
+const removePassword = ref(false)
 const hasPassword = ref(false)
 
 const blank = (): UserInput => ({
@@ -55,15 +58,16 @@ const payload = (): UserInput => ({
   supervisor: form.supervisor || null,
 })
 const snapshot = ref('')
-const dirty = computed(() => Boolean(password.value) || JSON.stringify(payload()) !== snapshot.value)
+const dirty = computed(() => removePassword.value || Boolean(password.value) || JSON.stringify(payload()) !== snapshot.value)
 
 watch(
   () => props.open,
   (o) => {
+    password.value = ''
     if (!o) return
     const u = props.user
     Object.assign(form, u ? { ...blank(), ...u, branches: [...(u.branches || [])] } : blank())
-    password.value = ''
+    removePassword.value = false
     showPassword.value = false
     hasPassword.value = Boolean(u?.hasPassword)
     snapshot.value = JSON.stringify(payload())
@@ -110,32 +114,37 @@ const supervisors = computed(() =>
     .sort((a, b) => Number(b.position === 'supervisor') - Number(a.position === 'supervisor') || a.name.localeCompare(b.name)),
 )
 
-async function savePassword(value: string | null) {
-  if (!props.user) return
-  if (value !== null && value.length < 6) return toast.error('La contraseña debe tener al menos 6 caracteres')
-  savingPassword.value = true
+async function clearPassword() {
+  if (!props.user || saving.value) return
+  saving.value = true
   try {
-    const u = await managementService.setUserPassword(props.user._id, value)
-    hasPassword.value = Boolean(u.hasPassword)
-    password.value = ''
-    toast.success(value === null ? 'Contraseña quitada: entra con código al correo' : `Contraseña guardada para ${props.user.name}`)
+    await managementService.setUserPassword(props.user._id, null)
+    toast.success('Contraseña quitada. Ahora puede entrar con un código al correo.')
     emit('saved')
   } catch (e) {
     toast.error(errorMessage(e))
   } finally {
-    savingPassword.value = false
+    saving.value = false
   }
 }
 
 async function save() {
+  if (saving.value) return
   saving.value = true
   try {
+    if (password.value && password.value.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres')
+    const credentials = password.value ? { password: password.value } : {}
+    if (props.accessOnly && props.user) {
+      await managementService.updateUser(props.user._id, { email: form.email, ...credentials })
+      toast.success(`Acceso guardado para ${props.user.name}`)
+      emit('saved')
+      return
+    }
     const body: UserInput = payload()
     if (['supervisor', 'assistant', 'dispatcher'].includes(body.role) && !body.branches.length)
       throw new Error('Asigna al menos una sucursal')
-    if (password.value && password.value.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres')
-    if (props.user) await managementService.updateUser(props.user._id, body)
-    else await managementService.createUser({ ...body, ...(password.value ? { password: password.value } : {}) })
+    if (props.user) await managementService.updateUser(props.user._id, { ...body, ...credentials })
+    else await managementService.createUser({ ...body, ...credentials })
     toast.success('Usuario guardado')
     scope.load(true)
     emit('saved')
@@ -148,80 +157,89 @@ async function save() {
 </script>
 
 <template>
-  <BaseSheet :open="open" :title="user ? 'Editar persona' : 'Nueva persona'" :dirty="dirty && !saving" @close="emit('close')">
+  <BaseSheet :open="open" :title="title" :dirty="dirty && !saving" @close="emit('close')">
     <form id="user-form" class="form" @submit.prevent="save">
-      <label class="field"><span class="field__label">Nombre</span><input v-model="form.name" type="text" required autocomplete="off" /></label>
+      <strong v-if="accessOnly">{{ user?.name }} · {{ roleLabel[form.role] }}</strong>
+      <label v-else class="field"><span class="field__label">Nombre</span><input v-model="form.name" type="text" required autocomplete="off" /></label>
       <div class="form-row">
         <label class="field">
-          <span class="field__label">Correo {{ form.role === 'operator' ? '(opcional)' : '' }}</span>
-          <input v-model="form.email" type="email" :required="form.role !== 'operator'" autocomplete="off" />
-          <span class="field__hint">{{ form.email ? 'Entra al panel con este correo: con contraseña o con un código que llega aquí.' : 'Sin correo = sin acceso al panel (igual cuenta en producción, turnos y nómina).' }}</span>
+          <span class="field__label">Correo de acceso {{ form.role === 'operator' && !accessOnly ? '(opcional)' : '' }}</span>
+          <input v-model="form.email" type="email" :required="accessOnly || form.role !== 'operator'" autocomplete="off" />
+          <span class="field__hint">{{ form.email || accessOnly ? 'Este correo es su usuario para entrar a Nemo.' : 'Escribe un correo para darle acceso al panel.' }}</span>
         </label>
-        <label class="field"><span class="field__label">Teléfono</span><input v-model="form.phone" type="tel" /></label>
+        <label v-if="!accessOnly" class="field"><span class="field__label">Teléfono</span><input v-model="form.phone" type="tel" /></label>
       </div>
-      <section v-if="form.email" class="pw">
+      <section v-if="form.email || accessOnly" class="pw">
         <div class="pw__head">
           <strong>Contraseña de acceso</strong>
-          <span v-if="user" class="pw__state" :class="{ 'is-on': hasPassword }">{{ hasPassword ? 'Tiene contraseña' : 'Sin contraseña (entra con código)' }}</span>
+          <span v-if="user?.email" class="pw__state" :class="{ 'is-on': hasPassword }">{{ hasPassword ? 'Tiene contraseña' : 'Sin contraseña (entra con código)' }}</span>
         </div>
         <div class="pw__row">
           <input
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
             autocomplete="new-password"
-            :placeholder="user ? (hasPassword ? 'Nueva contraseña' : 'Ponle una contraseña') : 'Contraseña (opcional)'"
+            :placeholder="hasPassword ? 'Nueva contraseña' : 'Mínimo 6 caracteres'"
+            minlength="6"
+            maxlength="128"
             aria-label="Contraseña"
           />
-          <button type="button" class="btn btn--ghost btn--sm" @click="showPassword = !showPassword">{{ showPassword ? 'Ocultar' : 'Ver' }}</button>
-          <button v-if="user" type="button" class="btn btn--primary btn--sm" :disabled="savingPassword || !password" @click="savePassword(password)">
-            {{ savingPassword ? 'Guardando…' : hasPassword ? 'Cambiar' : 'Guardar' }}
-          </button>
+          <button type="button" class="btn btn--ghost" @click="showPassword = !showPassword">{{ showPassword ? 'Ocultar' : 'Ver' }}</button>
         </div>
         <p class="field__hint">
-          Mínimo 6 caracteres. Pásasela a la persona; si la olvida, puede recuperarla con un código al correo o entrar con código.
-          <button v-if="user && hasPassword" type="button" class="link" :disabled="savingPassword" @click="savePassword(null)">Quitar contraseña</button>
+          {{ hasPassword ? 'Deja la clave vacía para conservar la actual.' : 'Si dejas la clave vacía, podrá entrar con un código enviado a su correo.' }}
+          Si escribes una clave, compártela en privado.
         </p>
+        <a href="/admin/login" target="_blank" rel="noopener" class="link">Enlace de ingreso al panel</a>
+        <button v-if="user && hasPassword && !dirty && !saving" type="button" class="link" @click="removePassword = true">Quitar contraseña</button>
+        <div v-if="removePassword" role="alert">
+          <p>¿Quitar la contraseña? La persona podrá entrar con un código al correo.</p>
+          <button type="button" class="btn btn--ghost" @click="removePassword = false">Cancelar</button>
+          <button type="button" class="btn btn--soft" :disabled="saving" @click="clearPassword">Confirmar</button>
+        </div>
       </section>
-      <div class="field">
-        <span class="field__label">Rol</span>
-        <ChoiceChips :options="roleOptions" :model-value="form.role" label="Rol" @update:model-value="chooseRole($event as Role)" />
-        <span class="field__hint">{{ roleHint[form.role] }}.</span>
-      </div>
-      <div class="field">
-        <span class="field__label">Color en la agenda</span>
-        <ColorSwatches :model-value="form.color || ''" @update:model-value="form.color = $event" label="Color en la agenda" />
-      </div>
-      <div class="field">
-        <span class="field__label">Cargo</span>
-        <ChoiceChips
-          :options="positionOptions"
-          :model-value="form.position || ''"
-          label="Cargo"
-          @update:model-value="form.position = $event as UserInput['position']"
-        />
-      </div>
-      <MoneyField :model-value="form.monthlySalary || 0" label="Sueldo mensual" @update:model-value="form.monthlySalary = $event" hint="Solo se propone en los meses nuevos de Nómina; cada mes se edita allí." />
-      <ToggleSwitch :model-value="Boolean(form.commissions)" @update:model-value="form.commissions = $event" label="Cuenta en la calculadora FEE" hint="Solo referencia." />
-      <div v-if="form.commissions" class="field">
-        <span class="field__label">Supervisor que cobra su "FEE supervisor"</span>
-        <ChoiceChips v-model="supervisorChoice" :options="supervisorOptions" label="Supervisor" small />
-      </div>
-      <div class="field">
-        <span class="field__label">Sucursales</span>
-        <ChoiceChips
-          :options="branchOptions"
-          :model-value="form.branches"
-          label="Sucursales"
-          multiple
-          @update:model-value="form.branches = $event as string[]"
-        />
-        <span v-if="form.role === 'admin'" class="field__hint">Gerencia ve todas las sucursales.</span>
-      </div>
-      <ToggleSwitch :model-value="Boolean(form.active)" @update:model-value="form.active = $event" label="Activo" :hint="form.email ? 'Puede ingresar al panel.' : undefined" />
+      <template v-if="!accessOnly">
+        <div class="field">
+          <span class="field__label">Rol</span>
+          <ChoiceChips :options="roleOptions" :model-value="form.role" label="Rol" @update:model-value="chooseRole($event as Role)" />
+          <span class="field__hint">{{ roleHint[form.role] }}.</span>
+        </div>
+        <div class="field">
+          <span class="field__label">Color en la agenda</span>
+          <ColorSwatches :model-value="form.color || ''" @update:model-value="form.color = $event" label="Color en la agenda" />
+        </div>
+        <div class="field">
+          <span class="field__label">Cargo</span>
+          <ChoiceChips
+            :options="positionOptions"
+            :model-value="form.position || ''"
+            label="Cargo"
+            @update:model-value="form.position = $event as UserInput['position']"
+          />
+        </div>
+        <MoneyField :model-value="form.monthlySalary || 0" label="Sueldo mensual" @update:model-value="form.monthlySalary = $event" hint="Solo se propone en los meses nuevos de Nómina; cada mes se edita allí." />
+        <ToggleSwitch :model-value="Boolean(form.commissions)" @update:model-value="form.commissions = $event" label="Cuenta en la calculadora FEE" hint="Solo referencia." />
+        <div v-if="form.commissions" class="field">
+          <span class="field__label">Supervisor que cobra su "FEE supervisor"</span>
+          <ChoiceChips v-model="supervisorChoice" :options="supervisorOptions" label="Supervisor" small />
+        </div>
+        <div class="field">
+          <span class="field__label">Sucursales</span>
+          <ChoiceChips
+            :options="branchOptions"
+            :model-value="form.branches"
+            label="Sucursales"
+            multiple
+            @update:model-value="form.branches = $event as string[]"
+          />
+          <span v-if="form.role === 'admin'" class="field__hint">Gerencia ve todas las sucursales.</span>
+        </div>
+        <ToggleSwitch :model-value="Boolean(form.active)" @update:model-value="form.active = $event" label="Activo" :hint="form.email ? 'Puede ingresar al panel.' : undefined" />
+      </template>
     </form>
     <template #footer>
       <button type="button" class="btn btn--ghost" @click="emit('close')">Cancelar</button>
-      <button type="submit" form="user-form" class="btn btn--primary" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar' }}</button>
+      <button type="submit" form="user-form" class="btn btn--primary" :disabled="saving || removePassword || (accessOnly && !dirty)">{{ saving ? 'Guardando…' : accessOnly ? 'Guardar acceso' : 'Guardar' }}</button>
     </template>
   </BaseSheet>
 </template>
@@ -264,9 +282,12 @@ async function save() {
     }
   }
 
+  .link { display: inline-flex; align-items: center; min-height: 44px; margin-right: 0.8rem; }
+
+
   &__row {
     display: flex;
-    gap: 0.4rem;
+    gap: 0.5rem;
     align-items: center;
 
     input {
