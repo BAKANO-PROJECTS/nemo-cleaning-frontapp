@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { computed } from 'vue'
 import KpiCard from '@/components/admin/common/KpiCard.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -90,14 +91,14 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
             <p class="dash__sub">Dinero que entró (pagos aprobados) y gastos del periodo elegido.</p>
           </div>
           <div class="dash__range">
-            <label class="field">
+            <div class="field">
               <span class="field__label">Desde</span>
-              <input v-model="range.from" type="date" />
-            </label>
-            <label class="field">
+              <DatePicker v-model="range.from" label="Desde" :max="range.to" />
+            </div>
+            <div class="field">
               <span class="field__label">Hasta</span>
-              <input v-model="range.to" type="date" :min="range.from" />
-            </label>
+              <DatePicker v-model="range.to" label="Hasta" :min="range.from" />
+            </div>
           </div>
         </div>
         <div class="dash__kpis">
@@ -226,20 +227,15 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
   }
 
   &__range {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.6rem;
     flex: 1 1 280px;
     min-width: 0;
     max-width: 420px;
 
     .field {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-
-    input {
-      width: 100%;
+      flex: 1 1 175px;
       min-width: 0;
     }
   }
