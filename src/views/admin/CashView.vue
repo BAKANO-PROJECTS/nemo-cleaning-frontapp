@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { computed, ref, toRef } from 'vue'
 import KpiCard from '@/components/admin/common/KpiCard.vue'
 import SegTabs from '@/components/admin/finance/SegTabs.vue'
@@ -25,7 +26,7 @@ const month = ref(monthISO())
 const branch = toRef(scope, 'branch')
 const range = computed(() => (mode.value === 'day' ? { from: date.value, to: date.value } : monthRange(month.value)))
 const { data, loading, load } = useReport(() => ledgerService.cash(range.value.from, range.value.to, scope.query), [range, branch])
-const branchLabel = computed(() => scope.branchName(scope.branch) || 'Todas las sucursales (suma de cajas)')
+const branchLabel = computed(() => scope.branchName(scope.branch) || 'Caja consolidada')
 
 const formOpen = ref(false)
 function onSaved() {
@@ -62,7 +63,7 @@ const print = () => window.print()
     <div class="nav">
       <template v-if="mode === 'day'">
         <button type="button" class="btn btn--ghost btn--icon" aria-label="Día anterior" @click="date = addDays(date, -1)"><AppIcon name="chevron-left" /></button>
-        <label class="nav__date"><span class="sr-only">Fecha</span><input v-model="date" type="date" /></label>
+        <DatePicker v-model="date" class="nav__date" label="Fecha" />
         <button type="button" class="btn btn--ghost btn--icon" aria-label="Día siguiente" @click="date = addDays(date, 1)"><AppIcon name="chevron-right" /></button>
         <button v-if="date !== todayISO()" type="button" class="btn btn--soft btn--sm" @click="date = todayISO()">Hoy</button>
       </template>
