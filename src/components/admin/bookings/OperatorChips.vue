@@ -33,7 +33,7 @@ function toggle(id: string) {
       {{ o.name }}
     </button>
   </div>
-  <p v-else class="muted ops__empty">No hay operadores activos para esta sucursal.</p>
+  <p v-else class="muted ops__empty">No hay operadores disponibles.</p>
 </template>
 
 <style scoped lang="scss">
