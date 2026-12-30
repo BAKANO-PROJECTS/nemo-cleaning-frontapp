@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { computed, ref, toRef } from 'vue'
 import AddPersonSheet, { type AddPersonPayload } from '@/components/admin/grid/AddPersonSheet.vue'
 import MonthGrid from '@/components/admin/grid/MonthGrid.vue'
@@ -104,14 +105,16 @@ async function copy() {
 <template>
   <div :class="{ 'is-stale': g.loading.value && !!g.data.value }">
     <div class="bar">
-      <YearNav v-model="g.year.value" :suffix="scope.branchName(scope.branch) || 'Todas las sucursales'" />
+      <YearNav v-model="g.year.value" :suffix="scope.branchName(scope.branch) || 'Consolidado'" />
       <div class="bar__actions">
-        <label v-if="wide" class="month-pick">
+        <div v-if="wide" class="month-pick">
           <span>Mes</span>
-          <select v-model.number="g.month.value">
-            <option v-for="(m, i) in MONTHS_SHORT" :key="m" :value="i">{{ m }}</option>
-          </select>
-        </label>
+          <BaseSelect
+            v-model="g.month.value"
+            label="Mes"
+            :options="MONTHS_SHORT.map((label, value) => ({ value, label }))"
+          />
+        </div>
         <button type="button" class="btn btn--ghost btn--sm" @click="copyOpen = true"><AppIcon name="copy" :size="16" /> Copiar de {{ prevLabel }} a {{ MONTHS_SHORT[g.month.value] }}</button>
         <button type="button" class="btn btn--primary btn--sm" @click="addOpen = true"><AppIcon name="plus" :size="16" /> Agregar colaborador</button>
       </div>
@@ -134,7 +137,6 @@ async function copy() {
       :status="g.status"
       :row-total="g.rowTotal"
       :current="current"
-      :show-branch="!scope.branch"
       caption="Sueldo base por colaborador y mes"
       @commit="g.commit"
       @remove="removing = $event"
@@ -207,10 +209,7 @@ async function copy() {
   font-weight: 600;
   color: $ink-soft;
 
-  select {
-    min-height: 36px;
-    width: auto;
-  }
+  > :last-child { min-width: 120px; }
 }
 
 .tip {
