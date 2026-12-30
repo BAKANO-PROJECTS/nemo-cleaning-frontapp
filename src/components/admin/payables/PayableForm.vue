@@ -93,7 +93,7 @@ async function save() {
         <span class="field__label">Fecha prevista (opcional)</span>
         <DatePicker v-model="form.dueDate" clearable placeholder="Sin fecha prevista" label="Fecha prevista" />
       </div>
-      <div class="field">
+      <div v-if="!scope.canSeeAll && scope.visibleBranches.length > 1" class="field">
         <span class="field__label">Sucursal</span>
         <ChoiceChips :model-value="form.branch || GENERAL" :options="branchChoices" label="Sucursal" small @update:model-value="form.branch = $event === GENERAL ? null : String($event)" />
       </div>
