@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import DatePicker from '@/components/ui/DatePicker.vue'
+import TimePicker from '@/components/ui/TimePicker.vue'
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ChoiceChips from '@/components/admin/operation/ChoiceChips.vue'
@@ -21,7 +23,6 @@ const statusChoices = [
   { value: 'confirmed', label: 'Confirmado' },
   { value: 'pending', label: 'Por confirmar' },
 ]
-const branchChoices = computed(() => q.wa.branches.value.map((b) => ({ value: b._id, label: b.name })))
 const zoneChoices = computed(() => [...q.zones.value.map((z) => ({ value: z, label: z })), { value: '__other', label: 'Otra' }])
 const zoneModel = computed({
   get: () => (form.otherZone ? '__other' : form.zone),
@@ -69,19 +70,15 @@ const statusModel = computed({
         <h2><span class="wqo__n">3</span> Cuándo y dónde</h2>
         <div class="wqo__row">
           <ChoiceChips v-model="form.date" :options="dayChoices" label="Día" small />
-          <label class="field wqo__date"><span class="sr-only">Otra fecha</span><input v-model="form.date" type="date" /></label>
+          <DatePicker v-model="form.date" class="wqo__date" label="Otra fecha" />
         </div>
         <p class="wqo__hint">{{ shortDate(form.date) }}</p>
         <div class="field">
           <span class="field__label">Hora</span>
           <div class="wqo__row">
             <ChoiceChips v-model="form.time" :options="timeChoices" label="Hora" small />
-            <label class="field wqo__time"><span class="sr-only">Otra hora</span><input v-model="form.time" type="time" step="900" /></label>
+            <TimePicker v-model="form.time" class="wqo__time" label="Otra hora" :from="0" :to="23" />
           </div>
-        </div>
-        <div v-if="branchChoices.length > 1" class="field">
-          <span class="field__label">Sucursal</span>
-          <ChoiceChips v-model="form.branch" :options="branchChoices" label="Sucursal" />
         </div>
         <div v-if="q.zones.value.length" class="field">
           <span class="field__label">Urbanización / zona</span>
