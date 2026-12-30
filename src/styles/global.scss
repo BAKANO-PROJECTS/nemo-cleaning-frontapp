@@ -94,7 +94,6 @@ button {
 }
 
 input,
-select,
 textarea {
   font: inherit;
   // 16px evita el zoom automático de iOS al enfocar un campo.
@@ -138,14 +137,6 @@ input[type='radio'] {
 textarea {
   min-height: 96px;
   resize: vertical;
-}
-
-select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%233f5468' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.9rem center;
-  padding-right: 2.2rem;
 }
 
 // ---------- Utilidades ----------
