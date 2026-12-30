@@ -23,6 +23,8 @@ const shift = computed(() => {
   const s = day.value?.shift
   if (!s) return null
   if (s.status === 'off') return { tone: 'off', label: 'Día libre', hint: 'Hoy no tienes turno.' }
+  if (s.status === 'mechanic') return { tone: 'off', label: 'Mecánica', hint: 'Hoy no tienes turno de servicio.' }
+  if (s.status === 'extra') return { tone: 'active', label: 'Día libre trabajado', hint: 'Turno adicional.' }
   if (s.status === 'half') return { tone: 'half', label: 'Medio día', hint: `Turno hasta las ${s.halfDayUntil}.` }
   return { tone: 'on', label: 'Turno activo', hint: 'Día completo.' }
 })

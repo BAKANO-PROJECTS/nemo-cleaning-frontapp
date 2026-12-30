@@ -34,6 +34,8 @@ export const shiftLabel: Record<ShiftStatus, { label: string; short: string }> =
   active: { label: 'Activo', short: 'A' },
   off: { label: 'Libre', short: 'L' },
   half: { label: 'Medio día', short: '½' },
+  mechanic: { label: 'Mecánica', short: 'M' },
+  extra: { label: 'Libre trabajado', short: '+' },
 }
 
 export const goalStatus: Record<GoalStatus, { label: string; tone: Tone }> = {

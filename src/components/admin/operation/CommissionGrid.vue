@@ -91,7 +91,7 @@ async function confirmRemove() {
       <YearNav v-model="g.year.value" :suffix="scope.branchName(scope.branch) || 'Todas las sucursales'" />
       <button v-if="user.isAdmin" type="button" class="btn btn--primary btn--sm" @click="addOpen = true"><AppIcon name="plus" :size="16" /> Agregar colaborador</button>
     </div>
-    <p class="tip">Toca una celda, escribe la comisión del mes y pulsa Enter: se guarda sola. Estos valores son los que usa el estado de resultados.</p>
+    <p class="tip">Escribe una comisión y pulsa Enter para guardarla. En meses con porcentaje individual, el valor manual reemplaza el cálculo de esa persona y sede. Los días adicionales se suman aparte.</p>
 
     <div v-if="g.loading.value && !g.data.value" class="skeleton" style="height: 300px"></div>
     <EmptyState v-else-if="!g.rows.value.length" :title="`Sin comisiones en ${g.year.value}`" text="Agrega a cada colaborador y escribe lo que comisionó en el mes." icon="wallet">

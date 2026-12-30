@@ -137,18 +137,22 @@ export interface StaffIncident {
   createdAt: string
 }
 
-export type ShiftStatus = 'active' | 'off' | 'half'
+export type ShiftStatus = 'active' | 'off' | 'half' | 'mechanic' | 'extra'
 
 export interface ShiftMonth {
   month: string
   days: { date: string; weekday: number }[]
-  operators: OperatorOption[]
+  operators: (OperatorOption & { active: boolean; freeDays: number[]; extraDayAmount: number | null })[]
   cells: Record<ID, Record<string, ShiftStatus>>
 }
 
 export type GoalStatus = 'no_goal' | 'meets' | 'misses' | 'in_progress'
 
 export interface GoalRow {
+  active: boolean
+  assigned: boolean
+  commissionPercent: number | null
+  extraDayAmount: number | null
   operator: ID
   name: string
   color?: string
@@ -206,6 +210,10 @@ export interface BranchPercent {
 
 /** Comisión por meta mensual de un operador (centavos). */
 export interface GoalCommissionRow {
+  commissionPercent: number | null
+  extraDayAmount: number | null
+  extraDays: number
+  extraAmount: number
   operator: ID
   name: string
   color: string

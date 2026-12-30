@@ -38,7 +38,7 @@ const toggle = (k: string) => (open.value = open.value === k ? null : k)
         <thead><tr><th>Resumen financiero</th><th class="num">Valor</th><th class="num">% de ventas</th></tr></thead>
         <tbody>
           <tr class="is-key"><td>Ventas</td><td class="num">{{ money(data.summary.sales) }}</td><td class="num">{{ data.summary.sales ? '100%' : '—' }}</td></tr>
-          <tr v-for="r in [['Costos directos', data.summary.directCosts], ['Utilidad bruta', data.summary.gross], ['Sueldos', data.summary.salaries], ['Gastos variables', data.summary.variable], ['Gastos fijos', data.summary.fixed], ['Comisiones', data.summary.commissions]]" :key="r[0]">
+          <tr v-for="r in [['Costos directos', data.summary.directCosts], ['Utilidad bruta', data.summary.gross], ['Sueldos', data.summary.salaries], ['Gastos variables', data.summary.variable], ['Gastos fijos', data.summary.fixed], ['Comisiones', data.summary.commissions], ['Días adicionales', data.summary.extraDays]]" :key="r[0]">
             <td>{{ r[0] }}</td>
             <td class="num">{{ money(Number(r[1])) }}</td>
             <td class="num">{{ data.summary.sales ? pct(Number(r[1]) / data.summary.sales) : '—' }}</td>
@@ -48,6 +48,19 @@ const toggle = (k: string) => (open.value = open.value === k ? null : k)
         </tbody>
       </SheetTable>
 
+      <template v-if="data.commissions?.length">
+        <SectionHead title="Comisiones y días adicionales" />
+        <SheetTable caption="Comisiones y días adicionales" compact>
+          <thead><tr><th>Colaborador</th><th class="num">Comisión</th><th class="num">Adicional</th></tr></thead>
+          <tbody>
+            <tr v-for="(r, i) in data.commissions" :key="i">
+              <td>{{ r.name }} <small class="muted">{{ r.source === 'manual' ? 'Manual' : 'Por meta' }}</small></td>
+              <td class="num">{{ money(r.amount) }}</td><td class="num">{{ money(r.extraAmount) }}</td>
+            </tr>
+            <tr class="is-total"><td>Total</td><td class="num">{{ money(data.summary.commissions) }}</td><td class="num">{{ money(data.summary.extraDays) }}</td></tr>
+          </tbody>
+        </SheetTable>
+      </template>
       <SectionHead title="Detalle de sueldos" />
       <SheetTable caption="Detalle de sueldos" compact>
         <thead><tr><th>Colaborador</th><th class="num">Valor</th><th class="num">% de nómina</th></tr></thead>

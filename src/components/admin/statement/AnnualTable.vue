@@ -32,6 +32,7 @@ const rows: { key: K; label: string; kind?: string; ratio?: boolean; signed?: bo
   { key: 'variable', label: 'Gastos variables' },
   { key: 'fixed', label: 'Gastos fijos' },
   { key: 'commissions', label: 'Comisiones' },
+  { key: 'extraDays', label: 'Días adicionales' },
   { key: 'totalExpenses', label: 'Costos y gastos', kind: 'total' },
   { key: 'net', label: 'UTILIDAD NETA', kind: 'key', signed: true },
   { key: 'margin', label: 'Margen neto', ratio: true },

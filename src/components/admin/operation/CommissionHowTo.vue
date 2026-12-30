@@ -75,7 +75,7 @@ const branchChoices = computed(() => percents.value.map((p) => ({ value: p.branc
     <!-- Regla en una línea -->
     <section class="card how__hero">
       <h2><AppIcon name="info" :size="20" /> ¿Cómo sale la comisión?</h2>
-      <p class="how__big">Cada operador tiene una <b>meta mensual</b>. Por <b>cada dólar que produce sobre su meta</b>, gana un porcentaje según la sucursal:</p>
+      <p class="how__big">Cada operador tiene una <b>meta mensual</b>. Por <b>cada dólar que produce sobre su meta</b>, gana el porcentaje individual del mes o, si no tiene uno, el de la sucursal.</p>
       <div class="how__pcts">
         <div v-for="p in percents" :key="p.branch" class="how__pctcard">
           <strong>{{ p.percent }} %</strong>
@@ -99,7 +99,7 @@ const branchChoices = computed(() => percents.value.map((p) => ({ value: p.branc
           <span class="how__n">2</span>
           <div>
             <b>Se suma su producción del mes</b>
-            <p>{{ basis === 'subtotal' ? 'El precio de lista (sin descuentos)' : 'Lo cobrado (con descuentos, sin propina)' }} de todos sus servicios del mes. Si fueron dos operadores en un servicio, se reparte a la mitad.</p>
+            <p>{{ basis === 'subtotal' ? 'El precio de lista (sin descuentos)' : 'Lo cobrado (con descuentos, sin propina)' }} para las metas por sucursal. Para las individuales se usa el total de servicios completados. Si fueron dos operadores en un servicio, se reparte a la mitad.</p>
           </div>
         </li>
         <li>
@@ -112,15 +112,15 @@ const branchChoices = computed(() => percents.value.map((p) => ({ value: p.branc
         <li>
           <span class="how__n">4</span>
           <div>
-            <b>Comisión = lo que pasa de la meta × % de la sucursal</b>
-            <p>Si trabajó en las dos sucursales, lo que pasa de la meta se reparte según lo que produjo en cada una, y a cada parte se le aplica su %.</p>
+            <b>Comisión = excedente × porcentaje aplicable</b>
+            <p>Con porcentaje individual se suman los servicios completados de todas las sedes. La comisión se reparte según lo que produjo en cada una.</p>
           </div>
         </li>
         <li>
           <span class="how__n">5</span>
           <div>
-            <b>Se pasa a la hoja de Comisiones</b>
-            <p>En "Cálculo por meta", el botón <b>Pasar a Comisiones</b> lo escribe en la hoja, que es la que usa el estado de resultados.</p>
+            <b>Se registra en el estado de resultados</b>
+            <p>Las comisiones individuales se incluyen automáticamente. Para las demás, usa «Pasar a Comisiones».</p>
           </div>
         </li>
       </ol>

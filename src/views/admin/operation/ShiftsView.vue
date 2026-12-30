@@ -7,11 +7,13 @@ import EmptyState from '@/components/admin/sheet/EmptyState.vue'
 import WeeklyOffSheet from '@/components/admin/operation/WeeklyOffSheet.vue'
 import { useShifts } from '@/composables/operation/useShifts'
 import { shiftLabel } from '@/config/operationLabels'
-import { todayISO } from '@/utils/format'
+import { money, todayISO } from '@/utils/format'
 
 const s = useShifts()
 const today = todayISO()
 const quickOpen = ref(false)
+const editable = computed(() => (s.data.value?.operators ?? []).filter((o) => o.active !== false))
+const pending = computed(() => s.data.value?.operators.filter((o) => o.active === false || !o.branches.length) ?? [])
 const weekdays = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 // Nombre corto para la columna: la menor cantidad de palabras que no se repite ("Jose", "Jose Luis").
 const shortName = computed(() => {
@@ -40,8 +42,8 @@ function onReset(op: string) {
 
 <template>
   <section>
-    <PageIntro text="Quién trabaja cada día, como la hoja Calendario. Toca una casilla para cambiarla: Activo → Libre → Medio día. La web solo ofrece horarios con operadores activos (medio día = solo turnos antes de las 13:00).">
-      <button type="button" class="btn btn--ghost" :disabled="!s.data.value?.operators.length" @click="quickOpen = true"><AppIcon name="calendar" /> Día libre fijo</button>
+    <PageIntro text="Toca una casilla para cambiar entre activo, libre, medio día y mecánica. Para pagar un libre trabajado, usa el botón + en ese día.">
+      <button type="button" class="btn btn--ghost" :disabled="!editable.length" @click="quickOpen = true"><AppIcon name="calendar" /> Día libre fijo</button>
     </PageIntro>
 
     <div class="top">
@@ -52,6 +54,10 @@ function onReset(op: string) {
       </ul>
     </div>
 
+    <p v-if="pending.length" class="pending">
+      Fuera de la capacidad de la agenda · {{ pending.map(o => o.name + (o.active === false ? ' (inactivo)' : ' (sin sede)')).join(', ') }}
+      <RouterLink to="/admin/personal">Revisar personal</RouterLink>
+    </p>
     <div v-if="s.loading.value && !s.data.value" class="skeleton" style="height: 420px"></div>
     <EmptyState v-else-if="!s.data.value?.operators.length" title="No hay operadores activos" text="Agrega a los lavadores en Personal (no necesitan correo) y aquí aparecerá su calendario." icon="users">
       <RouterLink to="/admin/personal" class="btn btn--primary">Ir a Personal</RouterLink>
@@ -76,10 +82,19 @@ function onReset(op: string) {
                 class="cell"
                 :class="`cell--${s.statusOf(o._id, d.date)}`"
                 :aria-label="`${o.name}, ${d.date}: ${shiftLabel[s.statusOf(o._id, d.date)].label}. Tocar para cambiar`"
+                :disabled="o.active === false"
                 @click="s.cycle(o._id, d.date)"
               >
                 {{ shiftLabel[s.statusOf(o._id, d.date)].short }}
               </button>
+              <button
+                v-if="o.active !== false && o.extraDayAmount && o.freeDays?.includes(Number(d.date.slice(8))) && s.statusOf(o._id, d.date) === 'off'"
+                type="button"
+                class="cell cell--extra"
+                :aria-label="`Marcar libre trabajado de ${o.name}, ${d.date}, ${money(o.extraDayAmount)}`"
+                :title="`Libre trabajado · ${money(o.extraDayAmount)}`"
+                @click="s.set(o._id, d.date, 'extra')"
+              >+</button>
             </td>
             <td class="num count">
               {{ s.activeByDay.value[d.date]?.active }}<small v-if="s.activeByDay.value[d.date]?.half"> +{{ s.activeByDay.value[d.date]?.half }}½</small>
@@ -89,11 +104,17 @@ function onReset(op: string) {
       </table>
     </div>
 
-    <WeeklyOffSheet :open="quickOpen" :operators="s.data.value?.operators || []" @close="quickOpen = false" @weekly="onWeekly" @reset="onReset" />
+    <WeeklyOffSheet :open="quickOpen" :operators="editable" @close="quickOpen = false" @weekly="onWeekly" @reset="onReset" />
   </section>
 </template>
 
 <style scoped lang="scss">
+.pending {
+  margin-bottom: 1rem;
+  font-size: $text-sm;
+  a { text-decoration: underline; }
+}
+
 .top {
   display: flex;
   flex-direction: column;
@@ -260,6 +281,16 @@ function onReset(op: string) {
   &--off {
     background: $line;
     color: $ink-muted;
+  }
+
+  &--mechanic {
+    color: $navy;
+    background: #dbe5ff;
+  }
+
+  &--extra {
+    background: $navy;
+    color: white;
   }
 
   &--half {

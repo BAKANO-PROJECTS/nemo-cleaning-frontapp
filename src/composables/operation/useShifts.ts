@@ -5,7 +5,7 @@ import { useToastStore } from '@/stores/toast'
 import { errorMessage, monthISO } from '@/utils/format'
 import type { ShiftMonth, ShiftStatus } from '@/types/operation'
 
-const CYCLE: ShiftStatus[] = ['active', 'off', 'half']
+const CYCLE: ShiftStatus[] = ['active', 'off', 'half', 'mechanic']
 
 /**
  * Calendario de turnos. Cada toque cambia la celda al instante y se guarda en lote
@@ -44,6 +44,10 @@ export function useShifts() {
   }
 
   function cycle(op: string, date: string) {
+    if (statusOf(op, date) === 'extra') {
+      set(op, date, 'off')
+      return
+    }
     const next = CYCLE[(CYCLE.indexOf(statusOf(op, date)) + 1) % CYCLE.length]!
     set(op, date, next)
   }
@@ -78,7 +82,8 @@ export function useShifts() {
       const row = { active: 0, half: 0 }
       for (const o of data.value?.operators || []) {
         const s = statusOf(o._id, d.date)
-        if (s === 'active') row.active++
+        if (o.active === false || !o.branches.length) continue
+        if (s === 'active' || s === 'extra') row.active++
         if (s === 'half') row.half++
       }
       out[d.date] = row
@@ -86,5 +91,5 @@ export function useShifts() {
     return out
   })
 
-  return { month, data, loading, saving, statusOf, cycle, weeklyOff, allActive, activeByDay, flush }
+  return { month, data, loading, saving, statusOf, cycle, set, weeklyOff, allActive, activeByDay, flush }
 }

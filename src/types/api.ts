@@ -288,7 +288,7 @@ export interface OperatorJob {
 
 export interface OperatorDay {
   date: string
-  shift: { status: 'active' | 'off' | 'half'; halfDayUntil: string }
+  shift: { status: 'active' | 'off' | 'half' | 'mechanic' | 'extra'; halfDayUntil: string }
   bookings: OperatorJob[]
 }
 

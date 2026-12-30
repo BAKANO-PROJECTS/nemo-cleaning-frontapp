@@ -162,6 +162,7 @@ export interface StatementMonth {
   variable: number
   fixed: number
   commissions: number
+  extraDays: number
   totalExpenses: number
   net: number
   margin: number
@@ -190,6 +191,7 @@ export interface DetailCategory {
 }
 
 export interface MonthlyDetail {
+  commissions: { name: string; amount: number; extraAmount: number; source: 'goal' | 'manual' }[]
   directCosts: { total: number; categories: DetailCategory[] }
   month: string
   summary: StatementMonth

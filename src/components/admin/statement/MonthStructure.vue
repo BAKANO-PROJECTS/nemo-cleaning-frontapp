@@ -13,6 +13,7 @@ const parts = computed(() => [
   { label: 'Gastos variables', value: props.m.variable },
   { label: 'Gastos fijos', value: props.m.fixed },
   { label: 'Comisiones', value: props.m.commissions },
+  { label: 'Días adicionales', value: props.m.extraDays },
   { label: 'Utilidad neta', value: props.m.net },
 ])
 const share = (v: number) => (props.m.sales ? v / props.m.sales : 0)

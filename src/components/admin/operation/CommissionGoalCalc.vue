@@ -74,7 +74,7 @@ async function pass(r: GoalCommissionRow) {
       </div>
     </div>
 
-    <p class="gc__rule"><AppIcon name="info" :size="18" /> <span>Comisión = <b>(producción del mes − meta del mes)</b> × <b>% de la sucursal</b>. Si no llega a la meta, no hay comisión.</span></p>
+    <p class="gc__rule"><AppIcon name="info" :size="18" /> <span>Se aplica el porcentaje individual sobre el excedente de servicios completados. Si no hay porcentaje individual, rige el de la sucursal. Al alcanzar la meta la comisión es $0.</span></p>
 
     <KpiRow v-if="sheet">
       <KpiCard label="Comisión del mes" :value="money(sheet.summary.commission)" icon="wallet" tone="success" :hint="`${sheet.summary.overGoal} pasaron su meta`" />
@@ -112,7 +112,11 @@ async function pass(r: GoalCommissionRow) {
           <span class="gc__fill" :class="{ 'is-over': (r.progress || 0) >= 100 }" :style="{ width: `${Math.min(100, r.progress || 0)}%` }"></span>
           <b>{{ r.progress }} %</b>
         </div>
-        <p v-if="r.goal !== null && r.excess <= 0" class="gc__left">Le faltan {{ money(r.goal - r.production) }} para llegar a la meta.</p>
+        <p v-if="r.goal !== null && r.production < r.goal" class="gc__left">Le faltan {{ money(r.goal - r.production) }} para llegar a la meta.</p>
+        <p v-if="r.commissionPercent != null" class="gc__left">
+          {{ r.commissionPercent }} % personal · {{ r.extraDayAmount ? money(r.extraDayAmount) + ' por libre trabajado' : 'Sin pago adicional' }}
+          <template v-if="r.extraDays"> · {{ r.extraDays }} trabajados · Total con comisión {{ money(r.commission + r.extraAmount) }}</template>
+        </p>
 
         <ul v-if="r.excess > 0" class="gc__calc">
           <li v-for="b in r.branches" :key="b.branch">
@@ -122,7 +126,7 @@ async function pass(r: GoalCommissionRow) {
           </li>
         </ul>
 
-        <div v-if="me.isAdmin && r.commission > 0" class="gc__actions">
+        <div v-if="me.isAdmin && r.commission > 0 && r.commissionPercent == null" class="gc__actions">
           <button type="button" class="btn btn--soft btn--sm" :disabled="busy === r.operator || isWritten(r)" @click="pass(r)">
             <AppIcon :name="isWritten(r) ? 'check' : 'copy'" :size="15" />
             {{ isWritten(r) ? 'Ya está en Comisiones' : busy === r.operator ? 'Pasando…' : 'Pasar a Comisiones' }}

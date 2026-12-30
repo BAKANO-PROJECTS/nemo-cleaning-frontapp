@@ -29,6 +29,11 @@ const st = computed(() => goalStatus[props.row.status])
       <StatusBadge :tone="st.tone" :label="st.label" />
     </header>
 
+    <p v-if="row.commissionPercent != null" class="gc__notes">
+      {{ row.commissionPercent }} % sobre el excedente · {{ row.extraDayAmount ? money(row.extraDayAmount) + ' por libre trabajado' : 'Sin pago adicional' }}
+      <template v-if="!row.active"> · Ficha inactiva</template>
+      <template v-if="!row.assigned"> · Sin sede</template>
+    </p>
     <div class="gc__nums">
       <label class="gc__goal">
         <small>Meta del mes</small>
