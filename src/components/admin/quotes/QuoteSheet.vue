@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
+import TimePicker from '@/components/ui/TimePicker.vue'
 import { reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -124,12 +127,15 @@ async function convert() {
         </form>
       </section>
 
-      <label class="field">
+      <div class="field">
         <span class="field__label">Estado</span>
-        <select :value="quote.status" :disabled="busy" @change="setStatus(($event.target as HTMLSelectElement).value as OfficeQuoteStatus)">
-          <option v-for="o in options(officeQuoteStatus)" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-      </label>
+        <BaseSelect
+          :model-value="quote.status"
+          label="Estado"
+          :options="options(officeQuoteStatus)"
+          :disabled="busy" @change="setStatus($event as OfficeQuoteStatus)"
+        />
+      </div>
 
       <RouterLink v-if="quote.booking" :to="`/admin/pedidos/${quote.booking}`" class="btn btn--soft btn--block">
         <AppIcon name="list" /> Ver servicio agendado
@@ -141,8 +147,8 @@ async function convert() {
         </button>
         <form v-else class="qs__conv" @submit.prevent="convert">
           <div class="form-row">
-            <label class="field"><span class="field__label">Fecha</span><input v-model="conv.date" type="date" required /></label>
-            <label class="field"><span class="field__label">Hora</span><input v-model="conv.time" type="time" required /></label>
+            <div class="field"><span class="field__label">Fecha</span><DatePicker v-model="conv.date" label="Fecha" /></div>
+            <div class="field"><span class="field__label">Hora</span><TimePicker v-model="conv.time" label="Hora" :step="1" :from="0" :to="23" /></div>
           </div>
           <label class="field"><span class="field__label">Dirección (opcional)</span><input v-model="conv.address" type="text" /></label>
           <div class="qs__links">
