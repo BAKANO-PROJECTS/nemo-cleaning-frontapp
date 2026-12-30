@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { computed, ref, toRef } from 'vue'
 import KpiCard from '@/components/admin/common/KpiCard.vue'
 import MoneyField from '@/components/admin/finance/MoneyField.vue'
@@ -52,6 +53,10 @@ const addOpen = ref(false)
 const addUser = ref('')
 const addSalary = ref(0)
 const missing = computed(() => data.value?.missing ?? [])
+const staffOptions = computed(() => missing.value.map(m => ({
+  value: m._id,
+  label: m.position ? `${m.name} · ${m.position}` : m.name,
+})))
 function pickUser() {
   addSalary.value = missing.value.find((m) => m._id === addUser.value)?.salary ?? 0
 }
@@ -109,14 +114,11 @@ async function add() {
     />
     <BaseSheet :open="addOpen" title="Agregar a la nómina del mes" @close="addOpen = false">
       <div class="add">
-        <label class="field">
+        <div class="field">
           <span class="field__label">Colaborador</span>
-          <select v-model="addUser" @change="pickUser">
-            <option value="">Elige…</option>
-            <option v-for="m in missing" :key="m._id" :value="m._id">{{ m.name }}{{ m.position ? ` · ${m.position}` : '' }}</option>
-          </select>
+          <BaseSelect v-model="addUser" label="Colaborador" :options="staffOptions" placeholder="Elige…" @change="pickUser" />
           <span v-if="!missing.length" class="field__hint">Todo el personal activo ya está en este mes.</span>
-        </label>
+        </div>
         <MoneyField v-model="addSalary" label="Sueldo base del mes" />
       </div>
       <template #footer>
