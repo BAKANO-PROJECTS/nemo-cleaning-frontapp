@@ -9,13 +9,18 @@ import { managementService } from '@/services/management.service'
 import { useAdminScope } from '@/stores/adminScope'
 import { roleLabel } from '@/config/labels'
 import { positionLabel } from '@/config/operationLabels'
-import type { Role } from '@/types/api'
+import type { Role, User } from '@/types/api'
 
 const scope = useAdminScope()
 const { items, loading, editing, formOpen, open, onSaved } = useCrudList(() => managementService.users())
 const order: Role[] = ['admin', 'manager', 'supervisor', 'assistant', 'dispatcher', 'operator']
 // Con el historial hay muchos lavadores que ya no trabajan: por defecto solo los activos.
 const show = ref('active')
+const accessOnly = ref(false)
+function edit(person: User | null, access = false) {
+  accessOnly.value = access
+  open(person)
+}
 const tabs = computed(() => [
   { value: 'active', label: 'Activos', count: items.value.filter((u) => u.active).length },
   { value: 'inactive', label: 'Inactivos' },
@@ -34,13 +39,14 @@ const branchNames = (ids: string[]) => ids.map((id) => scope.branchName(id)).fil
   <section>
     <div class="bar">
       <p class="muted">{{ sorted.length }} {{ sorted.length === 1 ? 'persona' : 'personas' }}</p>
-      <button type="button" class="btn btn--primary" @click="open(null)"><AppIcon name="plus" /> Nueva persona</button>
+      <button type="button" class="btn btn--primary" @click="edit(null)"><AppIcon name="plus" /> Nueva persona</button>
     </div>
+    <p class="guide">Para dar acceso a alguien del equipo, usa <strong>Crear acceso</strong> en su ficha. Si todavía no está en la lista, elige <strong>Nueva persona</strong>.</p>
     <SegTabs v-model="show" :tabs="tabs" />
     <div v-if="loading && !items.length" class="list"><span v-for="i in 5" :key="i" class="skeleton" style="height: 68px"></span></div>
     <ul v-else class="list">
       <li v-for="u in sorted" :key="u._id">
-        <button type="button" class="person" :class="{ 'is-off': !u.active }" @click="open(u)">
+        <button type="button" class="person" :class="{ 'is-off': !u.active }" @click="edit(u)">
           <span class="person__avatar" :style="{ background: u.color || '#1E2D3A' }" aria-hidden="true">{{ u.name.charAt(0) }}</span>
           <span class="person__main">
             <strong>{{ u.name }}</strong>
@@ -53,10 +59,15 @@ const branchNames = (ids: string[]) => ids.map((id) => scope.branchName(id)).fil
             <StatusBadge v-if="!u.active" tone="danger" label="Inactivo" />
           </span>
         </button>
-        <RouterLink :to="`/admin/personal/${u._id}`" class="person__profile" :aria-label="`Ver perfil y novedades de ${u.name}`"><AppIcon name="user" :size="16" /> Perfil</RouterLink>
+        <div class="actions">
+          <button v-if="u.active" type="button" class="btn btn--soft" :aria-label="`${u.email ? 'Gestionar acceso' : 'Crear acceso'} de ${u.name}`" @click="edit(u, true)">
+            <AppIcon name="lock" :size="17" /> {{ u.email ? 'Gestionar acceso' : 'Crear acceso' }}
+          </button>
+          <RouterLink :to="`/admin/personal/${u._id}`" class="person__profile" :aria-label="`Ver perfil y novedades de ${u.name}`"><AppIcon name="user" :size="16" /> Perfil</RouterLink>
+        </div>
       </li>
     </ul>
-    <UserForm :open="formOpen" :user="editing" :people="items" @close="formOpen = false" @saved="onSaved" />
+    <UserForm :open="formOpen" :user="editing" :people="items" :access-only="accessOnly" @close="formOpen = false" @saved="onSaved" />
   </section>
 </template>
 
@@ -68,6 +79,21 @@ const branchNames = (ids: string[]) => ids.map((id) => scope.branchName(id)).fil
   gap: 0.75rem;
   flex-wrap: wrap;
   margin-bottom: 1rem;
+}
+
+.guide {
+  margin-bottom: 0.9rem;
+  color: $navy;
+  font-size: $text-sm;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  button { min-height: 44px; }
 }
 
 .list {
@@ -86,7 +112,7 @@ const branchNames = (ids: string[]) => ids.map((id) => scope.branchName(id)).fil
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 0.6rem;
   border-radius: $radius-pill;
   font-size: $text-xs;
