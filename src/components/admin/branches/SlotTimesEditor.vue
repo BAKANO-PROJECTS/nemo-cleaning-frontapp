@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TimePicker from '@/components/ui/TimePicker.vue'
 import { ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { clock12 } from '@/utils/format'
@@ -28,7 +29,7 @@ function add() {
     </ul>
     <p v-else class="st__empty">Sin horas fijas: turnos cada {{ every }} min entre apertura y cierre.</p>
     <div class="st__add">
-      <input v-model="text" type="time" step="900" aria-label="Nueva hora de turno" @keydown.enter.prevent="add" />
+      <TimePicker v-model="text" label="Nueva hora de turno" :from="0" :to="23" />
       <button type="button" class="btn btn--ghost btn--sm" :disabled="!text" @click="add"><AppIcon name="plus" :size="16" /> Agregar hora</button>
     </div>
   </div>
@@ -81,8 +82,9 @@ function add() {
   &__add {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
 
-    input {
+    > :first-child {
       flex: 1;
       min-width: 0;
     }
