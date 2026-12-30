@@ -3,23 +3,9 @@ import { managementService } from '@/services/management.service'
 import { useUserStore } from './user'
 import type { Branch, User } from '@/types/api'
 
-const KEY = 'nemo_admin_branch'
-
-function readBranch() {
-  try {
-    return localStorage.getItem(KEY) || ''
-  } catch {
-    return ''
-  }
-}
-
-/**
- * Selector global de sucursal del panel. '' = todas (solo gerencia).
- * El manager solo ve sus sucursales; si tiene una sola, queda fija.
- */
+/** Gerencia ve la operación completa. El API acota al resto según sus permisos. */
 export const useAdminScope = defineStore('adminScope', {
   state: () => ({
-    branch: readBranch(),
     branches: [] as Branch[],
     operators: [] as User[],
     loaded: false,
@@ -31,26 +17,20 @@ export const useAdminScope = defineStore('adminScope', {
       if (!user || user.role === 'admin') return s.branches
       return s.branches.filter((b) => user.branches.includes(b._id))
     },
+    branch(): string {
+      const user = useUserStore().user
+      return user && user.role !== 'admin' && user.branches.length === 1 ? user.branches[0] || '' : ''
+    },
     canSeeAll(): boolean {
       return useUserStore().isAdmin
     },
     branchName: (s) => (id?: string | null) => s.branches.find((b) => b._id === id)?.name || '',
-    /** Para la query del API: undefined = todas. */
-    query(s): string | undefined {
-      return s.branch || undefined
+    query(): string | undefined {
+      return this.branch || undefined
     },
   },
 
   actions: {
-    setBranch(id: string) {
-      this.branch = id
-      try {
-        localStorage.setItem(KEY, id)
-      } catch {
-        /* nada */
-      }
-    },
-
     async load(force = false) {
       if (this.loaded && !force) return
       try {
@@ -61,12 +41,6 @@ export const useAdminScope = defineStore('adminScope', {
         this.branches = branches
         this.operators = operators
         this.loaded = true
-        // El manager no puede quedar en "todas" ni en una sucursal ajena.
-        const visible = this.visibleBranches
-        if (!this.canSeeAll && visible.length && !visible.some((b) => b._id === this.branch)) {
-          this.setBranch(visible[0]?._id || '')
-        }
-        if (this.branch && !this.branches.some((b) => b._id === this.branch)) this.setBranch('')
       } catch {
         /* el panel sigue funcionando sin selector */
       }
