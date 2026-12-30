@@ -62,7 +62,7 @@ class ManagementService extends APIBase {
   createUser(body: UserInput & { password?: string }) {
     return this.post<User>('admin/users', body)
   }
-  updateUser(id: string, body: Partial<UserInput>) {
+  updateUser(id: string, body: Partial<UserInput> & { password?: string }) {
     return this.patch<User>(`admin/users/${id}`, body)
   }
 
