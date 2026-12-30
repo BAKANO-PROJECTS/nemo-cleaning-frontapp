@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { computed, ref, toRef } from 'vue'
 import KpiCard from '@/components/admin/common/KpiCard.vue'
 import KpiRow from '@/components/admin/sheet/KpiRow.vue'
@@ -21,7 +22,7 @@ const branch = toRef(scope, 'branch')
 const result = ref<FollowUpResult | ''>('')
 const { data, loading, load } = useReport(() => ledgerService.portfolio(scope.query, result.value), [branch, result])
 const { visible, remaining, more, step } = useShowMore(computed(() => data.value?.items ?? []))
-const results = Object.keys(followUpResult) as FollowUpResult[]
+const results = (Object.keys(followUpResult) as FollowUpResult[]).map(value => ({ value, label: followUpResult[value].label }))
 const notes = ref<Record<string, string>>({})
 
 async function update(i: PortfolioItem, body: Parameters<typeof ledgerService.updateFollowUp>[1], msg: string) {
@@ -58,13 +59,10 @@ const msg = (name: string) => `Hola ${name}, te escribimos de Nemo Cleaning. Hac
         <KpiCard label="Aceptaron" :value="data.summary.accepted" icon="check-circle" tone="success" />
         <KpiCard label="No les interesa" :value="data.summary.declined" icon="ban" tone="danger" />
       </KpiRow>
-      <label class="field filter">
+      <div class="field filter">
         <span class="field__label">Resultado</span>
-        <select v-model="result">
-          <option value="">Todos</option>
-          <option v-for="r in results" :key="r" :value="r">{{ followUpResult[r].label }}</option>
-        </select>
-      </label>
+        <BaseSelect v-model="result" label="Resultado" :options="[{ value: '', label: 'Todos' }, ...results]" />
+      </div>
       <EmptyState v-if="!data.items.length" title="Nadie en la cartera" text="Todos tus clientes tuvieron un servicio en los últimos 60 días." icon="check-circle" />
       <TransitionGroup v-else name="fade-up" tag="ul" class="list">
         <li v-for="i in visible" :key="i.customer._id" class="pf">
@@ -92,9 +90,13 @@ const msg = (name: string) => `Hola ${name}, te escribimos de Nemo Cleaning. Hac
             </a>
           </div>
           <div class="pf__result">
-            <select :value="i.followUp.result" aria-label="Resultado" @change="update(i, { result: ($event.target as HTMLSelectElement).value as FollowUpResult }, 'Resultado guardado')">
-              <option v-for="r in results" :key="r" :value="r">{{ followUpResult[r].label }}</option>
-            </select>
+            <BaseSelect
+              class="result-picker"
+              :model-value="i.followUp.result"
+              label="Resultado"
+              :options="results"
+              @change="update(i, { result: $event as FollowUpResult }, 'Resultado guardado')"
+            />
             <input
               :value="notes[i.customer._id] ?? i.followUp.notes"
               type="text"
@@ -170,7 +172,7 @@ const msg = (name: string) => `Hola ${name}, te escribimos de Nemo Cleaning. Hac
     flex-wrap: wrap;
     gap: 0.5rem;
 
-    select {
+    .result-picker {
       flex: 0 1 180px;
     }
 
