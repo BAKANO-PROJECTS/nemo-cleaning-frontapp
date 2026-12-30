@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { addDays, longDate, monthLabel, todayISO } from '@/utils/format'
 import { agendaRange, type AgendaView } from '@/composables/admin/useAgenda'
 
@@ -47,10 +48,9 @@ const showToday = computed(() => {
     <button type="button" class="btn btn--ghost btn--icon" :aria-label="`${unit} anterior`" @click="shift(-1)">
       <AppIcon name="chevron-left" />
     </button>
-    <label class="dnav__date">
-      <span class="dnav__label">{{ label }}</span>
-      <input v-model="model" type="date" aria-label="Elegir fecha" />
-    </label>
+    <div class="dnav__date">
+      <DatePicker v-model="model" label="Elegir fecha" :display-text="label" />
+    </div>
     <button type="button" class="btn btn--ghost btn--icon" :aria-label="`${unit} siguiente`" @click="shift(1)">
       <AppIcon name="chevron-right" />
     </button>
@@ -66,28 +66,8 @@ const showToday = computed(() => {
   flex-wrap: wrap;
 
   &__date {
-    position: relative;
-    flex: 1;
+    flex: 1 1 190px;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-
-    input {
-      max-width: 200px;
-      min-height: 40px;
-      padding-block: 0.35rem;
-    }
-  }
-
-  &__label {
-    font-weight: 800;
-    font-size: $text-sm;
-    // Puede ocupar dos líneas: truncado, con el botón "Hoy" a 390 px se perdía el año.
-    line-height: 1.25;
-
-    &::first-letter {
-      text-transform: uppercase;
-    }
   }
 }
 </style>
