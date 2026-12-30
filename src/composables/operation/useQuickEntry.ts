@@ -2,6 +2,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { bookingsService } from '@/services/bookings.service'
 import { managementService } from '@/services/management.service'
 import { operationService } from '@/services/operation.service'
+import { serviceArea, serviceZones } from '@/utils/serviceArea'
 import { useAdminScope } from '@/stores/adminScope'
 import { useToastStore } from '@/stores/toast'
 import { readJSON, writeJSON } from '@/utils/storage'
@@ -31,13 +32,13 @@ export function defaultConfirmation(account: string): PaymentConfirmation {
 }
 
 /**
- * Registro rápido de producción: fecha, sucursal y operadores se quedan fijos entre
+ * Registro rápido de producción: fecha y operadores se quedan fijos entre
  * registros (como bajar de fila en el Excel); lo del cliente se limpia al guardar.
  */
 export function useQuickEntry() {
   const scope = useAdminScope()
   const toast = useToastStore()
-  const saved = readJSON<{ date?: string; branch?: string; operators?: string[]; account?: string }>(SESSION_KEY, {})
+  const saved = readJSON<{ date?: string; operators?: string[]; account?: string }>(SESSION_KEY, {})
 
   const options = ref<ProductionOptions | null>(null)
   const services = ref<Service[]>([])
@@ -49,7 +50,7 @@ export function useQuickEntry() {
   const form = reactive({
     date: saved.date && saved.date <= todayISO() ? saved.date : todayISO(),
     time: '09:00',
-    branch: saved.branch || scope.branch || '',
+    branch: scope.branch || '',
     operators: (saved.operators || []) as string[],
     bookingId: '',
     customerId: '',
@@ -72,14 +73,23 @@ export function useQuickEntry() {
     .then(([o, s]) => {
       options.value = o
       services.value = s.filter((x) => x.active !== false).sort((a, b) => a.order - b.order)
-      if (!form.branch || !o.branches.some((b) => b._id === form.branch)) form.branch = o.branches[0]?._id || ''
       form.operators = form.operators.filter((id) => o.operators.some((op) => op._id === id))
     })
     .catch((e) => toast.error(errorMessage(e)))
 
-  const branchInfo = computed(() => options.value?.branches.find((b) => b._id === form.branch))
-  const zones = computed(() => branchInfo.value?.zones || [])
-  const operators = computed(() => (options.value?.operators || []).filter((o) => !form.branch || o.branches.includes(form.branch)))
+  const areas = computed(() => options.value?.branches ?? [])
+  const zones = computed(() => serviceZones(areas.value))
+  const operators = computed(() => options.value?.operators ?? [])
+  const customerArea = ref('')
+  watch(
+    () => [areas.value, form.zone, form.operators, customerArea.value, form.bookingId] as const,
+    ([allowed, zone, ids, previous, booking]) => {
+      if (booking) return
+      const assigned = operators.value.filter(o => ids.includes(o._id)).flatMap(o => o.branches)
+      form.branch = serviceArea(allowed, zone, previous, assigned)
+    },
+    { immediate: true },
+  )
   const subtotal = computed(() => form.lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0))
   const total = computed(() => Math.max(0, subtotal.value - form.discount))
   /** Fecha futura: el servicio no está hecho, se agenda. */
@@ -93,20 +103,19 @@ export function useQuickEntry() {
     () => Object.assign(form, { proofUrl: '', cashConfirmed: false }),
   )
   watch(
-    () => [form.date, form.branch, form.operators.join(','), form.account],
-    () => writeJSON(SESSION_KEY, { date: form.date, branch: form.branch, operators: form.operators, account: form.account }),
+    () => [form.date, form.operators.join(','), form.account],
+    () => writeJSON(SESSION_KEY, { date: form.date, operators: form.operators, account: form.account }),
   )
 
   // Servicios agendados del operador ese día que aún no se cierran: se completan con un toque.
   watch(
-    () => [form.date, form.branch, form.operators.join(',')],
+    () => [form.date, form.operators.join(',')],
     async () => {
       scheduled.value = []
       if (!form.operators.length || form.date > todayISO()) return
       try {
         const res = await bookingsService.list({
           date: form.date,
-          branch: form.branch,
           operator: form.operators[0],
           status: 'pending,confirmed,on_the_way,in_progress' as never,
           limit: 20,
@@ -135,6 +144,7 @@ export function useQuickEntry() {
   }
 
   function pickCustomer(c: Customer | null, name = '') {
+    customerArea.value = c?.branch || ''
     form.customerId = c?._id || ''
     form.customerName = c?.name || name
     form.customerPhone = c?.phone || ''
@@ -143,6 +153,7 @@ export function useQuickEntry() {
   /** Completa un servicio de la agenda: trae cliente, servicios y urbanización. */
   function useScheduled(b: Booking) {
     form.bookingId = b._id
+    form.branch = typeof b.branch === 'string' ? b.branch : b.branch?._id || form.branch
     if (b.time) form.time = b.time
     pickCustomer(b.customer as unknown as Customer)
     form.zone = b.zone || ''
@@ -159,11 +170,12 @@ export function useQuickEntry() {
   }
 
   function resetClient() {
+    customerArea.value = ''
     Object.assign(form, { bookingId: '', customerId: '', customerName: '', customerPhone: '', lines: [], discount: 0, tip: 0, notes: '', proofUrl: '', cashConfirmed: false })
   }
 
   function validate(): string {
-    if (!form.branch) return 'Elige la sucursal'
+    if (!form.branch) return 'No hay cobertura disponible para este servicio'
     if (!form.operators.length) return isFuture.value ? 'Elige el operador que hará el servicio' : 'Elige el operador que hizo el servicio'
     if (!form.customerName.trim()) return 'Escribe el nombre del cliente'
     if (!form.lines.length) return 'Agrega el servicio'
