@@ -43,7 +43,7 @@ const period = computed(() => {
   if (view.value === 'month') return monthLabel(date.value.slice(0, 7))
   return `Semana del ${fmt(range.value.from, { day: 'numeric', month: 'short' })} al ${fmt(range.value.to, { day: 'numeric', month: 'short', year: 'numeric' })}`
 })
-const branchLabel = computed(() => (scope.branch ? scope.branchName(scope.branch) : 'Todas las sucursales'))
+const branchLabel = computed(() => (scope.branch ? scope.branchName(scope.branch) : 'Nemo Cleaning'))
 const filterLabel = computed(() =>
   operatorFilter.value.length
     ? operatorFilter.value.map((id) => (id === UNASSIGNED ? 'Sin asignar' : team.value.find((o) => o._id === id)?.name || '')).join(', ')
@@ -108,7 +108,6 @@ function download() {
       </button>
     </div>
 
-    <p v-if="!scope.branch && scope.canSeeAll" class="agenda__hint"><AppIcon name="info" :size="16" /> Viendo todas las sucursales. Elige una arriba para ver solo su agenda.</p>
 
     <div v-if="error" class="card agenda__error" role="alert">
       <AppIcon name="alert" /> <span>{{ error }}</span>
@@ -231,14 +230,6 @@ function download() {
     height: 10px;
     border-radius: 50%;
     background: var(--op);
-  }
-
-  &__hint {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
-    font-size: $text-xs;
-    color: $ink-muted;
   }
 
   &__error {
