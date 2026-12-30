@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { onMounted, toRef } from 'vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import Pagination from '@/components/admin/common/Pagination.vue'
@@ -13,6 +15,8 @@ import { dateTime, money } from '@/utils/format'
 const scope = useAdminScope()
 const branch = toRef(scope, 'branch')
 const initial: PaymentFilters = { status: '', method: '', from: '', to: '' }
+const statuses = [{ value: '' as const, label: 'Todos' }, ...options(paymentRecordStatus)]
+const methods = [{ value: '' as const, label: 'Todos' }, ...moneyMethods]
 const { filters, items, page, pages, total, loading, load } = usePagedList(
   (q) => bookingsService.payments({ ...q, branch: scope.query }),
   initial,
@@ -24,22 +28,21 @@ onMounted(() => load(1))
 <template>
   <div>
     <FilterBar>
-      <label class="field">
+      <div class="field">
         <span class="field__label">Estado</span>
-        <select v-model="filters.status">
-          <option value="">Todos</option>
-          <option v-for="o in options(paymentRecordStatus)" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-      </label>
-      <label class="field">
+        <BaseSelect
+          :model-value="filters.status ?? ''"
+          label="Estado"
+          :options="statuses"
+          @change="filters.status = $event"
+        />
+      </div>
+      <div class="field">
         <span class="field__label">Método</span>
-        <select v-model="filters.method">
-          <option value="">Todos</option>
-          <option v-for="o in moneyMethods" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-      </label>
-      <label class="field"><span class="field__label">Desde</span><input v-model="filters.from" type="date" /></label>
-      <label class="field"><span class="field__label">Hasta</span><input v-model="filters.to" type="date" /></label>
+        <BaseSelect :model-value="filters.method ?? ''" label="Método" :options="methods" @change="filters.method = $event" />
+      </div>
+      <div class="field"><span class="field__label">Desde</span><DatePicker v-model="filters.from" label="Desde" clearable :max="filters.to" /></div>
+      <div class="field"><span class="field__label">Hasta</span><DatePicker v-model="filters.to" label="Hasta" clearable :min="filters.from" /></div>
     </FilterBar>
 
     <div v-if="loading && !items.length" class="rows">
