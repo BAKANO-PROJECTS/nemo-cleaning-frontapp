@@ -1,147 +1,109 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { useClickOutside } from '@/composables/useClickOutside'
+import PickerPanel from './PickerPanel.vue'
 
-/** Hora con botones de Nemo (sin el selector nativo): hora + minutos. Valor "HH:MM". */
-const props = withDefaults(defineProps<{ label?: string; from?: number; to?: number }>(), { from: 6, to: 20 })
+const props = withDefaults(defineProps<{
+  label?: string
+  from?: number
+  to?: number
+  step?: 1 | 5 | 10 | 15 | 30
+  disabled?: boolean
+}>(), { from: 6, to: 20, step: 15 })
 const model = defineModel<string>({ required: true })
-
 const open = ref(false)
-const root = ref<HTMLElement | null>(null)
-useClickOutside(root, open)
+const hour = ref('')
+const minute = ref(0)
+const pad = (value: number) => String(value).padStart(2, '0')
+const hours = computed(() => Array.from({ length: props.to - props.from + 1 }, (_, i) => pad(props.from + i)))
+const minutes = computed(() => {
+  const step = props.step === 1 ? 5 : props.step
+  return Array.from({ length: 60 / step }, (_, i) => i * step)
+})
+const display = computed(() => hour.value + ':' + pad(minute.value))
 
-const MINUTES = ['00', '15', '30', '45']
-const hours = computed(() => Array.from({ length: props.to - props.from + 1 }, (_, i) => String(props.from + i).padStart(2, '0')))
-const hh = computed(() => model.value.slice(0, 2))
-const mm = computed(() => model.value.slice(3, 5))
+watch(open, (visible) => {
+  if (!visible) return
+  const [hh = '', mm = '00'] = model.value.split(':')
+  hour.value = hours.value.includes(hh) ? hh : pad(props.from)
+  minute.value = Number(mm) % props.step === 0 ? Number(mm) : 0
+})
 
-const period = (h: string) => (Number(h) < 12 ? 'mañana' : Number(h) < 18 ? 'tarde' : 'noche')
-
-function setHour(h: string) {
-  model.value = `${h}:${MINUTES.includes(mm.value) ? mm.value : '00'}`
+function chooseMinute(value: number) {
+  minute.value = value
+  if (props.step !== 1) save()
 }
-function setMinute(m: string) {
-  model.value = `${hh.value}:${m}`
+
+function save() {
+  model.value = display.value
   open.value = false
 }
 </script>
 
 <template>
-  <div ref="root" class="tp">
-    <button type="button" class="tp__trigger" :class="{ 'is-open': open }" :aria-expanded="open" :aria-label="label || 'Elegir hora'" @click="open = !open">
+  <PickerPanel v-model:open="open" label="Elegir hora" :trigger-label="label" :disabled="disabled">
+    <template #trigger>
       <AppIcon name="clock" :size="18" />
-      <span class="tp__value">{{ model }}</span>
-      <small>{{ period(hh) }}</small>
-      <AppIcon name="chevron-down" :size="16" class="tp__caret" />
-    </button>
-
-    <Transition name="fade-up">
-      <div v-if="open" class="tp__panel" role="dialog" aria-label="Elegir hora">
-        <span class="tp__label">Hora</span>
-        <div class="tp__hours">
-          <button v-for="h in hours" :key="h" type="button" class="tp__opt" :class="{ 'is-on': h === hh }" :aria-pressed="h === hh" @click="setHour(h)">{{ h }}</button>
-        </div>
-        <span class="tp__label">Minutos</span>
-        <div class="tp__mins">
-          <button v-for="m in MINUTES" :key="m" type="button" class="tp__opt" :class="{ 'is-on': m === mm }" :aria-pressed="m === mm" @click="setMinute(m)">:{{ m }}</button>
-        </div>
-      </div>
-    </Transition>
-  </div>
+      <span class="value">{{ model || 'Elegir hora' }}</span>
+      <AppIcon name="chevron-down" :size="16" />
+    </template>
+    <p class="caption">Hora · {{ display }}</p>
+    <div class="hours" role="group" aria-label="Hora">
+      <button
+        v-for="h in hours"
+        :key="h"
+        type="button"
+        :class="{ selected: h === hour }"
+        :aria-pressed="h === hour"
+        @click="hour = h"
+      >{{ h }}</button>
+    </div>
+    <p class="caption">Minutos</p>
+    <div class="minutes" role="group" aria-label="Minutos">
+      <button
+        v-for="m in minutes"
+        :key="m"
+        type="button"
+        :class="{ selected: m === minute }"
+        :aria-pressed="m === minute"
+        @click="chooseMinute(m)"
+      >:{{ pad(m) }}</button>
+    </div>
+    <div v-if="step === 1" class="adjust">
+      <button type="button" aria-label="Restar un minuto" :disabled="minute === 0" @click="minute--"><AppIcon name="minus" /></button>
+      <strong>{{ display }}</strong>
+      <button type="button" aria-label="Sumar un minuto" :disabled="minute === 59" @click="minute++"><AppIcon name="plus" /></button>
+    </div>
+    <button type="button" class="btn btn--primary confirm" @click="save">Usar {{ display }}</button>
+  </PickerPanel>
 </template>
 
 <style scoped lang="scss">
-.tp {
-  position: relative;
-
-  &__trigger {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
-    min-height: $tap-lg;
-    padding: 0 0.9rem;
-    border-radius: $radius-md;
-    border: 1.5px solid $line-strong;
-    background: $surface;
-    color: $navy;
-    font-weight: 700;
-    transition: border-color $dur-fast ease;
-
-    &:hover,
-    &.is-open {
-      border-color: $navy;
-    }
-
-    small {
-      font-weight: 500;
-      color: $ink-muted;
-    }
-  }
-
-  &__value {
-    font-size: $text-lg;
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__caret {
-    margin-left: auto;
-    color: $ink-muted;
-  }
-
-  &__panel {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    width: min(300px, calc(100vw - 2rem));
-    padding: 0.75rem;
-    border-radius: $radius-md;
-    border: 1px solid $line;
-    background: $surface;
-    box-shadow: $shadow-lg;
-  }
-
-  &__label {
-    font-size: $text-xs;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: $ink-muted;
-  }
-
-  &__hours {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0.3rem;
-  }
-
-  &__mins {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.3rem;
-  }
-
-  &__opt {
-    min-height: 40px;
-    border-radius: $radius-sm;
+.value { flex: 1; min-width: 0; }
+.caption { margin: 0.6rem 0 0.35rem; font-size: $text-sm; font-weight: 700; }
+.hours, .minutes, .adjust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  button {
+    min-height: $tap;
+    min-width: $tap;
     border: 1.5px solid $line;
+    border-radius: $radius-sm;
     font-weight: 700;
-    color: $ink;
     font-variant-numeric: tabular-nums;
-
-    &:hover {
-      border-color: $navy;
-    }
-
-    &.is-on {
-      border-color: $navy;
-      background: $navy;
-      color: #fff;
-    }
+    &:hover { border-color: $navy; }
+    &.selected { background: $navy; border-color: $navy; color: white; }
+    &:disabled { opacity: 0.4; }
   }
 }
+.hours button { flex: 1 1 calc((100% - 1.75rem) / 6); }
+.minutes button { flex: 1 1 calc((100% - 1.05rem) / 4); }
+.adjust {
+  justify-content: center;
+  margin-top: 0.6rem;
+  strong { min-width: 5rem; text-align: center; }
+}
+.confirm { width: 100%; margin-top: 0.75rem; }
 </style>
