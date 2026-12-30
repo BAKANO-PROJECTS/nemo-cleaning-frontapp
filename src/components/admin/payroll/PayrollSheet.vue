@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { reactive, ref, watch } from 'vue'
 import BaseSheet from '@/components/ui/BaseSheet.vue'
 import MoneyField from '@/components/admin/finance/MoneyField.vue'
@@ -63,16 +65,17 @@ async function save() {
         <legend>{{ k === 'q1' ? 'Quincena 1 (1–15)' : 'Quincena 2 (16–fin)' }} · esperado {{ money(row[k].expected) }}</legend>
         <div class="form-row">
           <MoneyField v-model="form[k].paid" label="Pagado" />
-          <label class="field"><span class="field__label">Fecha</span><input v-model="form[k].date" type="date" /></label>
+          <div class="field"><span class="field__label">Fecha</span><DatePicker v-model="form[k].date" label="Fecha de pago" clearable /></div>
         </div>
         <div class="form-row">
-          <label class="field">
+          <div class="field">
             <span class="field__label">Método</span>
-            <select v-model="form[k].method">
-              <option value="">—</option>
-              <option v-for="m in methods" :key="m" :value="m">{{ m }}</option>
-            </select>
-          </label>
+            <BaseSelect
+              v-model="form[k].method"
+              label="Método"
+              :options="[{ value: '', label: 'Sin método' }, ...methods.map(m => ({ value: m, label: m }))]"
+            />
+          </div>
           <label class="field"><span class="field__label">Referencia</span><input v-model="form[k].reference" type="text" maxlength="120" /></label>
         </div>
         <button type="button" class="btn btn--soft btn--sm" @click="payExpected(k)">Pagar lo esperado ({{ money(row[k].expected) }})</button>
