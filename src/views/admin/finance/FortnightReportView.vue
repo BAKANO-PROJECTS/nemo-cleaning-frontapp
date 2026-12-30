@@ -23,7 +23,7 @@ const month = ref(monthISO())
 const branch = toRef(scope, 'branch')
 const cols = useQColumns(month)
 const { data, loading } = useReport(() => ledgerService.fortnight(month.value, scope.query), [month, branch])
-const branchLabel = computed(() => scope.branchName(scope.branch) || 'Consolidado (todas las sucursales)')
+const branchLabel = computed(() => scope.branchName(scope.branch) || 'Consolidado')
 const diff = computed(() => data.value?.reconciliation.difference.total ?? 0)
 const empty = computed(
   () => data.value && !data.value.bookings && !data.value.expenses.byCategory.length && !data.value.toPay.total.total,
