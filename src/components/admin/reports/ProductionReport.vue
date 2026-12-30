@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { computed, ref, toRef } from 'vue'
 import HBar from '@/components/admin/finance/HBar.vue'
 import DayChart from './DayChart.vue'
@@ -28,8 +29,8 @@ const totals = computed(() => ({
 <template>
   <div>
     <div class="range">
-      <label class="field"><span class="field__label">Desde</span><input v-model="from" type="date" /></label>
-      <label class="field"><span class="field__label">Hasta</span><input v-model="to" type="date" /></label>
+      <div class="field"><span class="field__label">Desde</span><DatePicker v-model="from" label="Desde" :max="to" /></div>
+      <div class="field"><span class="field__label">Hasta</span><DatePicker v-model="to" label="Hasta" :min="from" /></div>
     </div>
 
     <div v-if="loading && !data" class="skeleton" style="height: 320px"></div>
@@ -66,12 +67,14 @@ const totals = computed(() => ({
 <style scoped lang="scss">
 .range {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin-bottom: 1rem;
   max-width: 420px;
 
   > * {
-    flex: 1;
+    flex: 1 1 175px;
+    min-width: 0;
   }
 }
 
