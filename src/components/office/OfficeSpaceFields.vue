@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { computed } from 'vue'
 import QuantityStepper from '@/components/ui/QuantityStepper.vue'
 import { money } from '@/utils/format'
@@ -38,14 +39,16 @@ function setWindows(v: number) {
   <fieldset class="space">
     <legend class="space__legend">Tu oficina</legend>
 
-    <label class="field">
+    <div class="field">
       <span class="field__label">Sucursal más cercana</span>
-      <select v-model="form.branch" :aria-invalid="!!errors.branch">
-        <option value="" disabled>Elige una sucursal</option>
-        <option v-for="b in branches" :key="b._id" :value="b._id">{{ b.name }}</option>
-      </select>
+      <BaseSelect
+        v-model="form.branch"
+        label="Sucursal más cercana"
+        :options="branches.map(b => ({ value: b._id, label: b.name }))"
+        placeholder="Elige una sucursal" :invalid="!!errors.branch"
+      />
       <span v-if="errors.branch" class="field__error">{{ errors.branch }}</span>
-    </label>
+    </div>
 
     <label class="field">
       <span class="field__label">Metros cuadrados (m²)</span>
