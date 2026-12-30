@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { reactive, ref, watch } from 'vue'
 import BaseSheet from '@/components/ui/BaseSheet.vue'
 import MoneyField from '@/components/admin/finance/MoneyField.vue'
@@ -98,18 +99,14 @@ async function save() {
       </label>
       <label class="check"><input v-model="form.isExtra" type="checkbox" /> Es un adicional (se suma a otro servicio)</label>
       <div class="form-row">
-        <label class="field">
+        <div class="field">
           <span class="field__label">Categoría</span>
-          <select v-model="form.category">
-            <option v-for="o in options(serviceCategory)" :key="o.value" :value="o.value">{{ o.label }}</option>
-          </select>
-        </label>
-        <label class="field">
+          <BaseSelect v-model="form.category" label="Categoría" :options="options(serviceCategory)" />
+        </div>
+        <div class="field">
           <span class="field__label">Unidad</span>
-          <select v-model="form.unit">
-            <option v-for="o in options(serviceUnit)" :key="o.value" :value="o.value">{{ o.label }}</option>
-          </select>
-        </label>
+          <BaseSelect v-model="form.unit" label="Unidad" :options="options(serviceUnit)" />
+        </div>
       </div>
       <div class="form-row">
         <MoneyField
