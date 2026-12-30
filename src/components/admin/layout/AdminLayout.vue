@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import AdminSidebar from './AdminSidebar.vue'
 import AdminTabBar from './AdminTabBar.vue'
 import AdminDrawer from './AdminDrawer.vue'
-import BranchSelect from '../common/BranchSelect.vue'
 import NemoLogo from '@/components/brand/NemoLogo.vue'
 import { useAdminScope } from '@/stores/adminScope'
 import { useUserStore } from '@/stores/user'
@@ -37,7 +36,6 @@ watch(() => route.path, () => (drawer.value = false))
           <NemoLogo variant="dark" :height="38" />
         </RouterLink>
         <h1 class="admin__title">{{ title }}</h1>
-        <BranchSelect v-if="!user.isOperator" class="admin__branch" />
       </header>
 
       <div class="admin__content">
@@ -107,16 +105,11 @@ watch(() => route.path, () => (drawer.value = false))
     font-weight: 600;
     font-size: $text-base;
     @include truncate;
+    text-align: right;
 
     @include from('lg') {
       font-size: $text-xl;
-    }
-  }
-
-  // En el celular la barra marina solo lleva logo + sucursal: el título va en el contenido.
-  &__title {
-    @include until('lg') {
-      visibility: hidden;
+      text-align: left;
     }
   }
 
@@ -124,26 +117,11 @@ watch(() => route.path, () => (drawer.value = false))
     margin-bottom: 1rem;
   }
 
-  &__h {
-    @include display;
-    font-size: $text-xl;
-    line-height: 1.15;
-    color: $navy;
-
-    @include from('lg') {
-      display: none;
-    }
-  }
-
   &__purpose {
     margin-top: 0.2rem;
     font-size: $text-sm;
     color: $ink-muted;
     max-width: 70ch;
-  }
-
-  &__branch {
-    flex-shrink: 0;
   }
 
   &__content {
