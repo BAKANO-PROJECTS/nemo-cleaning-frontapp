@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { computed, ref, toRef } from 'vue'
 import HBar from '@/components/admin/finance/HBar.vue'
 import SheetTable from '@/components/admin/sheet/SheetTable.vue'
@@ -26,8 +27,8 @@ const invite = (name: string, phone: string) =>
 <template>
   <div>
     <FilterBar>
-      <label class="field"><span class="field__label">Desde</span><input v-model="from" type="date" /></label>
-      <label class="field"><span class="field__label">Hasta</span><input v-model="to" type="date" /></label>
+      <div class="field"><span class="field__label">Desde</span><DatePicker v-model="from" label="Desde" :max="to" /></div>
+      <div class="field"><span class="field__label">Hasta</span><DatePicker v-model="to" label="Hasta" :min="from" /></div>
     </FilterBar>
     <div v-if="loading && !data" class="skeleton" style="height: 200px"></div>
     <EmptyState v-else-if="data && !data.totalCustomers" title="Sin servicios en este rango" text="Amplía las fechas para ver cuántas veces vuelven tus clientes." icon="users" />
