@@ -52,7 +52,7 @@ async function approve(evidence: PaymentReviewEvidence) {
           </div>
           <p v-if="p.customer?.name" class="rev__who">{{ p.customer.name }}</p>
           <p class="rev__meta">
-            {{ p.account || paymentMethod[p.method] }} · {{ p.paidAt ? shortDate(p.paidAt.slice(0, 10)) : dateTime(p.createdAt) }}<template v-if="scope.branchName(p.branch)"> · {{ scope.branchName(p.branch) }}</template>
+            {{ p.account || paymentMethod[p.method] }} · {{ p.paidAt ? shortDate(p.paidAt.slice(0, 10)) : dateTime(p.createdAt) }}
           </p>
           <p class="rev__meta">
             <template v-if="p.reference">Ref. {{ p.reference }} · </template>
