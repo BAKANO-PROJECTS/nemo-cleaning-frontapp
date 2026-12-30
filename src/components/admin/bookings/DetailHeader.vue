@@ -2,14 +2,11 @@
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BookingBadges from '@/components/admin/common/BookingBadges.vue'
 import { paymentMethod } from '@/config/labels'
-import { useAdminScope } from '@/stores/adminScope'
 import { longDate, mapsUrl, money, whatsappUrl, settledLabel } from '@/utils/format'
 import { gpsUrl } from '@/utils/location'
 import type { BookingDetail } from '@/types/api'
 
-const props = defineProps<{ booking: BookingDetail }>()
-const scope = useAdminScope()
-const branch = () => (typeof props.booking.branch === 'string' ? scope.branchName(props.booking.branch) : props.booking.branch?.name)
+defineProps<{ booking: BookingDetail }>()
 </script>
 
 <template>
@@ -18,7 +15,7 @@ const branch = () => (typeof props.booking.branch === 'string' ? scope.branchNam
       <div>
         <p class="dh__code">{{ booking.code }} <span v-if="booking.source === 'web'" class="badge badge--aqua">Web</span><span v-else-if="booking.source === 'import'" class="badge">Histórico</span></p>
         <h2 class="dh__when">{{ longDate(booking.date) }} · {{ booking.time }}</h2>
-        <p class="muted dh__branch"><AppIcon name="store" :size="14" /> {{ branch() }} · {{ booking.durationMinutes }} min</p>
+        <p class="muted dh__branch"><AppIcon name="clock" :size="14" /> {{ booking.durationMinutes }} min</p>
       </div>
       <BookingBadges :status="booking.status" :payment="booking.paymentStatus" :settled="settledLabel(booking)" :source="booking.source" />
     </div>
