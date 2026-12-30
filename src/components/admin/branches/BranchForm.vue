@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TimePicker from '@/components/ui/TimePicker.vue'
 import { reactive, ref, watch } from 'vue'
 import BaseSheet from '@/components/ui/BaseSheet.vue'
 import ZonesEditor from '@/components/admin/operation/ZonesEditor.vue'
@@ -75,8 +76,8 @@ async function save() {
       </div>
       <label class="field"><span class="field__label">Correo</span><input v-model="form.email" type="email" /></label>
       <div class="form-row">
-        <label class="field"><span class="field__label">Abre</span><input v-model="form.openingTime" type="time" required /></label>
-        <label class="field"><span class="field__label">Cierra</span><input v-model="form.closingTime" type="time" required /></label>
+        <div class="field"><span class="field__label">Abre</span><TimePicker v-model="form.openingTime" label="Abre" :step="1" :from="0" :to="23" /></div>
+        <div class="field"><span class="field__label">Cierra</span><TimePicker v-model="form.closingTime" label="Cierra" :step="1" :from="0" :to="23" /></div>
         <label class="field"><span class="field__label">Duración del turno (min)</span><input v-model.number="form.slotMinutes" type="number" min="15" step="15" required /></label>
       </div>
       <div class="field">
