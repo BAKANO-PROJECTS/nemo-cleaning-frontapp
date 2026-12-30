@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import DatePicker from '@/components/ui/DatePicker.vue'
+import TimePicker from '@/components/ui/TimePicker.vue'
 import { ref, watch } from 'vue'
 import { publicService } from '@/services/public.service'
 import type { Slot } from '@/types/api'
@@ -13,16 +15,20 @@ const time = defineModel<string>('time', { required: true })
 const slots = ref<Slot[]>([])
 const loading = ref(false)
 
+let sequence = 0
 async function load() {
+  const current = ++sequence
   slots.value = []
+  loading.value = false
   if (!props.branch || !date.value) return
   loading.value = true
   try {
-    slots.value = (await publicService.availability(props.branch, date.value)).slots
+    const result = await publicService.availability(props.branch, date.value)
+    if (current === sequence) slots.value = result.slots
   } catch {
-    slots.value = []
+    if (current === sequence) slots.value = []
   } finally {
-    loading.value = false
+    if (current === sequence) loading.value = false
   }
 }
 watch(() => [props.branch, date.value], load, { immediate: true })
@@ -31,14 +37,14 @@ watch(() => [props.branch, date.value], load, { immediate: true })
 <template>
   <div class="slots">
     <div class="form-row">
-      <label class="field">
+      <div class="field">
         <span class="field__label">Fecha</span>
-        <input v-model="date" type="date" required />
-      </label>
-      <label class="field">
+        <DatePicker v-model="date" label="Fecha" />
+      </div>
+      <div class="field">
         <span class="field__label">Hora</span>
-        <input v-model="time" type="time" step="900" required />
-      </label>
+        <TimePicker v-model="time" label="Hora" :from="0" :to="23" />
+      </div>
     </div>
     <p v-if="loading" class="slots__hint">Cargando cupos…</p>
     <div v-else-if="slots.length" class="slots__grid" role="group" aria-label="Cupos del día">
@@ -54,7 +60,7 @@ watch(() => [props.branch, date.value], load, { immediate: true })
         {{ s.time }}
       </button>
     </div>
-    <p v-else-if="branch && date" class="slots__hint">Sin cupos publicados para ese día; puedes escribir la hora.</p>
+    <p v-else-if="branch && date" class="slots__hint">Sin cupos publicados para ese día; puedes elegir otra hora.</p>
   </div>
 </template>
 
