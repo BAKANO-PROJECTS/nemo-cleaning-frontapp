@@ -23,7 +23,6 @@ const dayChoices = [
   { value: addDays(today, -1), label: 'Ayer' },
   { value: addDays(today, 1), label: 'Mañana' },
 ]
-const branchChoices = computed(() => (q.options.value?.branches || []).map((b) => ({ value: b._id, label: b.name })))
 const operatorChoices = computed(() => q.operators.value.map((o) => ({ value: o._id, label: o.name, color: o.color })))
 const zoneChoices = computed(() => [...q.zones.value.map((z) => ({ value: z, label: z })), { value: '__other', label: 'Otra' }])
 const zoneModel = computed({
@@ -63,14 +62,10 @@ const confirmationChoices = Object.entries(paymentConfirmation).map(([value, c])
         <span><b>{{ longDate(form.date) }} · {{ form.time }}</b> {{ q.isFuture.value ? '— se agenda' : '— servicio hecho' }}</span>
       </p>
       <p v-if="q.isFuture.value" class="qe__linked"><AppIcon name="calendar" :size="14" /> Fecha futura: el servicio se guarda en la agenda como confirmado, no como hecho. El cobro solo se registra si ya está pagado.</p>
-      <div v-if="branchChoices.length > 1" class="field">
-        <span class="field__label">Sucursal</span>
-        <ChoiceChips v-model="form.branch" :options="branchChoices" label="Sucursal" />
-      </div>
       <div class="field">
         <span class="field__label">{{ q.isFuture.value ? 'Operador(es) que harán el servicio' : 'Operador(es) que hicieron el servicio' }}</span>
         <ChoiceChips v-if="operatorChoices.length" v-model="form.operators" :options="operatorChoices" multiple label="Operadores" />
-        <p v-else class="qe__hint">No hay operadores activos en esta sucursal. Agrégalos en Personal.</p>
+        <p v-else class="qe__hint">No hay operadores activos. Agrégalos en Personal.</p>
       </div>
     </section>
 
