@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { computed, ref, watch } from 'vue'
 import LocationPicker from './LocationPicker.vue'
 import { draft } from '@/composables/booking/useBookingDraft'
@@ -32,14 +33,15 @@ const zoneSelect = computed({
   <div class="details">
     <fieldset class="details__group">
       <legend>Dirección del servicio</legend>
-      <label v-if="zones.length" class="field">
+      <div v-if="zones.length" class="field">
         <span class="field__label">Urbanización / zona *</span>
-        <select v-model="zoneSelect" required>
-          <option value="" disabled>Elige tu urbanización</option>
-          <option v-for="z in zones" :key="z" :value="z">{{ z }}</option>
-          <option value="__other">Otra</option>
-        </select>
-      </label>
+        <BaseSelect
+          v-model="zoneSelect"
+          label="Urbanización / zona"
+          :options="[...zones.map(z => ({ value: z, label: z })), { value: '__other', label: 'Otra' }]"
+          placeholder="Elige tu urbanización" required
+        />
+      </div>
       <label v-if="zones.length && other" class="field">
         <span class="field__label">¿Cuál urbanización? *</span>
         <input v-model="draft.zone" type="text" placeholder="Nombre de tu urbanización" required />
