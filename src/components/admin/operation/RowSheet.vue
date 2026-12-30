@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { computed, ref, watch } from 'vue'
 import BaseSheet from '@/components/ui/BaseSheet.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -19,6 +20,11 @@ const emit = defineEmits<{
 }>()
 const confirmation = ref('')
 const account = ref('')
+const accountOptions = computed(() => {
+  const labels = props.accounts.map(a => a.label)
+  if (account.value && !labels.includes(account.value)) labels.unshift(account.value)
+  return labels.map(label => ({ value: label, label }))
+})
 const proofUrl = ref('')
 const cashConfirmed = ref(false)
 const uploading = ref(false)
@@ -51,13 +57,10 @@ const dirty = () => props.row && (confirmation.value !== props.row.paymentConfir
       </p>
       <section class="rs__sec">
         <h3>Pago</h3>
-        <label class="field">
+        <div class="field">
           <span class="field__label">Forma de pago</span>
-          <select v-model="account">
-            <option v-if="account && !accounts.some((a) => a.label === account)" :value="account">{{ account }}</option>
-            <option v-for="a in accounts" :key="a.label" :value="a.label">{{ a.label }}</option>
-          </select>
-        </label>
+          <BaseSelect v-model="account" label="Forma de pago" :options="accountOptions" />
+        </div>
         <div class="field">
           <span class="field__label">Confirmación</span>
           <ChoiceChips v-model="confirmation" :options="choices" label="Confirmación" small />
