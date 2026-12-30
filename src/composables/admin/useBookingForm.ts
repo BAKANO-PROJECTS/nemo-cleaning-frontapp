@@ -1,4 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue'
+import { serviceArea } from '@/utils/serviceArea'
 import { useRouter } from 'vue-router'
 import { bookingsService } from '@/services/bookings.service'
 import { managementService } from '@/services/management.service'
@@ -44,14 +45,6 @@ export function useBookingForm() {
     .then((list) => (services.value = list.filter((s) => s.active !== false).sort((a, b) => a.order - b.order)))
     .catch((e) => toast.error(errorMessage(e)))
 
-  watch(
-    () => scope.visibleBranches,
-    (list) => {
-      if (!form.branch && list[0]) form.branch = list[0]._id
-    },
-    { immediate: true },
-  )
-
   // Totales: subtotal local al instante y confirmación del servidor con debounce.
   let timer: ReturnType<typeof setTimeout> | undefined
   watch(
@@ -73,6 +66,14 @@ export function useBookingForm() {
 
   /** Cliente ya registrado elegido en el buscador: no se vuelve a escribir nada. */
   const picked = ref<Customer | null>(null)
+  watch(
+    () => [scope.visibleBranches, scope.operators, form.operators, picked.value] as const,
+    ([areas, operators, ids, customer]) => {
+      const assigned = operators.filter(o => ids.includes(o._id)).flatMap(o => o.branches)
+      form.branch = serviceArea(areas.filter(a => a.active), '', customer?.branch, assigned)
+    },
+    { immediate: true },
+  )
   function pickCustomer(c: Customer | null) {
     picked.value = c
     if (!c) {
@@ -102,7 +103,7 @@ export function useBookingForm() {
   }
 
   function validate(): string {
-    if (!form.branch) return 'Elige la sucursal'
+    if (!form.branch) return 'No hay cobertura disponible para este pedido'
     if (!cartItems(cart.value).length) return 'Agrega al menos un servicio'
     if (!form.date || !form.time) return 'Indica fecha y hora'
     if (!form.customer.name.trim() || !form.customer.phone.trim()) return 'Nombre y teléfono del cliente son obligatorios'
