@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { BankAccount } from '@/types/api'
 
@@ -19,13 +20,10 @@ const remove = (i: number) => emit('update:modelValue', props.modelValue.filter(
       </header>
       <div class="form-row">
         <label class="field"><span class="field__label">Banco</span><input v-model="a.bank" type="text" required placeholder="Banco Pichincha" /></label>
-        <label class="field">
+        <div class="field">
           <span class="field__label">Tipo</span>
-          <select v-model="a.type">
-            <option>Ahorros</option>
-            <option>Corriente</option>
-          </select>
-        </label>
+          <BaseSelect v-model="a.type" label="Tipo" :options="['Ahorros', 'Corriente'].map(t => ({ value: t, label: t }))" />
+        </div>
       </div>
       <div class="form-row">
         <label class="field"><span class="field__label">Número</span><input v-model="a.number" type="text" inputmode="numeric" required /></label>
