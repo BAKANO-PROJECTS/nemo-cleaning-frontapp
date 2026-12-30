@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BookingBadges from '@/components/admin/common/BookingBadges.vue'
-import { useAdminScope } from '@/stores/adminScope'
 import { money, settledLabel, shortDate, timeAgo, whatsappUrl } from '@/utils/format'
 import { greetingMessage } from '@/utils/whatsapp'
 import type { WaOrder } from '@/types/whatsapp'
@@ -10,7 +9,6 @@ import type { WaOrder } from '@/types/whatsapp'
 /** Tarjeta de la bandeja: lo necesario para atender sin abrir el pedido. Tocarla abre las acciones. */
 const props = defineProps<{ order: WaOrder; now: number; highlight?: boolean }>()
 const emit = defineEmits<{ open: [order: WaOrder] }>()
-const scope = useAdminScope()
 
 const o = computed(() => props.order)
 const services = computed(() =>
@@ -38,7 +36,7 @@ const chat = computed(() =>
       <span class="wac__services">{{ services }}</span>
       <span class="wac__meta">
         <span><AppIcon name="calendar" :size="14" /> {{ shortDate(o.date) }} · {{ o.time }}</span>
-        <span v-if="scope.branchName(o.branch)"><AppIcon name="store" :size="14" /> {{ scope.branchName(o.branch) }}</span>
+
       </span>
       <span class="wac__foot">
         <BookingBadges :status="o.status" :payment="o.paymentStatus" :settled="settledLabel(o)" />
