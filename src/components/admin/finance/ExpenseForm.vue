@@ -68,12 +68,12 @@ async function onFile(file: File) {
         <span class="field__label">{{ form.deferred ? 'Fecha de la primera cuota' : 'Fecha' }}</span>
         <DatePicker v-model="form.date" label="Fecha del gasto" />
       </div>
-      <div class="field">
-        <span class="field__label">Sucursal</span>
+      <div v-if="form.paidFrom === 'petty_cash' || (!user.isAdmin && scope.visibleBranches.length > 1)" class="field">
+        <span class="field__label">Caja</span>
         <ChoiceChips
           :model-value="form.branch || GENERAL"
           :options="branchChoices"
-          label="Sucursal"
+          label="Caja"
           small
           @update:model-value="form.branch = $event === GENERAL ? null : String($event)"
         />
