@@ -1,5 +1,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { whatsappService } from '@/services/whatsapp.service'
+import { serviceArea, serviceZones } from '@/utils/serviceArea'
 import { useAdminScope } from '@/stores/adminScope'
 import { useToastStore } from '@/stores/toast'
 import { useWhatsappInbox } from '@/stores/whatsappInbox'
@@ -48,13 +49,13 @@ export function useWaQuickOrder() {
   // Lo que llenó la búsqueda: si el asesor cambia el número, se limpia solo eso.
   let autoName = ''
 
-  wa.load()
-    .then(() => {
-      if (!wa.branches.value.some((b) => b._id === form.branch)) form.branch = wa.branches.value[0]?._id || ''
-    })
-    .catch((e) => toast.error(errorMessage(e)))
-
-  const zones = computed(() => wa.branches.value.find((b) => b._id === form.branch)?.zones || [])
+  wa.load().catch((e) => toast.error(errorMessage(e)))
+  const zones = computed(() => serviceZones(wa.branches.value))
+  watch(
+    () => [wa.branches.value, form.zone, match.value?.last?.branch] as const,
+    ([areas, zone, previous]) => { form.branch = serviceArea(areas, zone, previous) },
+    { immediate: true },
+  )
   const total = computed(() => form.lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0))
 
   function applyMatch(m: WaCustomerMatch) {
@@ -68,7 +69,6 @@ export function useWaQuickOrder() {
     form.customerId = m.customer._id
     if (!form.name || form.name === autoName) form.name = autoName = m.customer.name
     const last = m.last
-    if (last && wa.branches.value.some((b) => b._id === last.branch)) form.branch = last.branch
     if (!form.address) form.address = last?.address || m.customer.address || ''
     if (!form.reference && last?.reference) form.reference = last.reference
     if (!form.zone && last?.zone) {
@@ -117,7 +117,7 @@ export function useWaQuickOrder() {
     if (form.phone.replace(/\D/g, '').length < 9) return 'Escribe el WhatsApp del cliente (ej. 0991234567)'
     if (form.name.trim().length < 2) return 'Escribe el nombre del cliente'
     if (!form.lines.length) return 'Agrega al menos un servicio'
-    if (!form.branch) return 'Elige la sucursal'
+    if (!form.branch) return 'No hay cobertura disponible para este pedido'
     if (!form.date || !form.time) return 'Elige la fecha y la hora'
     return ''
   }
