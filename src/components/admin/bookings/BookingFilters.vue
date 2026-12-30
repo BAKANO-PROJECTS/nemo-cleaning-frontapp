@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { bookingStatus, options, paymentStatus } from '@/config/labels'
@@ -6,8 +8,8 @@ import type { BookingFilters } from '@/services/bookings.service'
 
 const filters = defineModel<BookingFilters>({ required: true })
 const open = ref(false)
-const statuses = options(bookingStatus)
-const payments = options(paymentStatus)
+const statuses = [{ value: '' as const, label: 'Todos' }, ...options(bookingStatus)]
+const payments = [{ value: '' as const, label: 'Todos' }, ...options(paymentStatus)]
 
 function clear() {
   Object.assign(filters.value, { status: '', paymentStatus: '', from: '', to: '', q: '' })
@@ -27,28 +29,22 @@ function clear() {
       </button>
     </div>
     <div class="filters__more" :class="{ 'is-open': open }">
-      <label class="field">
+      <div class="field">
         <span class="field__label">Estado</span>
-        <select v-model="filters.status">
-          <option value="">Todos</option>
-          <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
-        </select>
-      </label>
-      <label class="field">
+        <BaseSelect :model-value="filters.status ?? ''" label="Estado" :options="statuses" @change="filters.status = $event" />
+      </div>
+      <div class="field">
         <span class="field__label">Pago</span>
-        <select v-model="filters.paymentStatus">
-          <option value="">Todos</option>
-          <option v-for="s in payments" :key="s.value" :value="s.value">{{ s.label }}</option>
-        </select>
-      </label>
-      <label class="field">
+        <BaseSelect :model-value="filters.paymentStatus ?? ''" label="Pago" :options="payments" @change="filters.paymentStatus = $event" />
+      </div>
+      <div class="field">
         <span class="field__label">Desde</span>
-        <input v-model="filters.from" type="date" />
-      </label>
-      <label class="field">
+        <DatePicker v-model="filters.from" label="Desde" clearable :max="filters.to" />
+      </div>
+      <div class="field">
         <span class="field__label">Hasta</span>
-        <input v-model="filters.to" type="date" :min="filters.from" />
-      </label>
+        <DatePicker v-model="filters.to" label="Hasta" clearable :min="filters.from" />
+      </div>
       <button type="button" class="btn btn--soft btn--sm filters__clear" @click="clear">Limpiar</button>
     </div>
   </div>
