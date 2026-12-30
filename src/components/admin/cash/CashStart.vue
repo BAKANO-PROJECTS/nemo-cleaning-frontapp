@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DatePicker from '@/components/ui/DatePicker.vue'
 import { reactive, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseSheet from '@/components/ui/BaseSheet.vue'
@@ -61,7 +62,7 @@ async function save() {
           Desde esta fecha se suman los cobros en efectivo, los gastos de caja menor y los movimientos. Pon como saldo
           inicial el efectivo que había en caja ese día.
         </p>
-        <label class="field"><span class="field__label">Inicio del registro de caja</span><input v-model="form.startDate" type="date" required /></label>
+        <div class="field"><span class="field__label">Inicio del registro de caja</span><DatePicker v-model="form.startDate" label="Inicio del registro de caja" /></div>
         <MoneyField v-model="form.openingBalance" label="Saldo inicial" />
       </form>
       <template #footer>
